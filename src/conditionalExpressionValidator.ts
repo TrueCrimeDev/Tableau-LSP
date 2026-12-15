@@ -1,6 +1,6 @@
 import { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { ParsedDocument, Symbol, SymbolType, FUNCTION_SIGNATURES } from './common.js';
+import { FUNCTION_SIGNATURES, ParsedDocument, Symbol, SymbolType } from './common.js';
 
 // R2.2: Tableau-specific diagnostic categories
 export enum TableauDiagnosticCategory {
@@ -361,7 +361,7 @@ export class ConditionalExpressionValidator {
         if (symbol.arguments && symbol.arguments.length > 0) {
             const condition = symbol.arguments[0];
             // Basic validation - check for obvious non-boolean literals
-            if (typeof condition.text === 'string' && condition.text.match(/^\d+$/)) {
+            if (typeof condition.text === 'string' && (/^\d+$/.exec(condition.text))) {
                 this.addDiagnostic(
                     condition.range,
                     `IIF condition should be a boolean expression, not a number`,
@@ -643,8 +643,8 @@ export class ConditionalExpressionValidator {
     /**
      * Get diagnostic statistics for reporting
      */
-    public getDiagnosticStats(): { [key: string]: number } {
-        const stats: { [key: string]: number } = {};
+    public getDiagnosticStats(): Record<string, number> {
+        const stats: Record<string, number> = {};
         
         for (const diagnostic of this.diagnostics) {
             const category = diagnostic.code as string || 'UNKNOWN';

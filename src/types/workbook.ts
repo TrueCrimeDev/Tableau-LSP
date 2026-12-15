@@ -7,25 +7,25 @@ export interface RichWorkbookData {
     datasourceCount: number;
     calcCount: number;
     sheetCount: number;
-    datasources: Array<{
+    datasources: {
         caption: string;
         connectionClass: string;
-        fields: Array<{
+        fields: {
             name: string;
             datatype: string;
             role: string;
-        }>;
-    }>;
-    calculations: Array<{
+        }[];
+    }[];
+    calculations: {
         caption: string;
         datatype: string;
         formula: string;
         datasource: string;
-    }>;
-    fields: Array<{
+    }[];
+    fields: {
         name: string;
         datatype: string;
-    }>;
+    }[];
     worksheets: string[];
     palettes: PaletteDefinition[];
 }

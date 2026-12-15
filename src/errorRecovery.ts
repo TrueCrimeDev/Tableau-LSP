@@ -258,7 +258,7 @@ export class AdvancedErrorRecovery {
             }
             
             // Check for missing aggregation type
-            if (!text.match(/\b(FIXED|INCLUDE|EXCLUDE)\b/i)) {
+            if (!(/\b(FIXED|INCLUDE|EXCLUDE)\b/i.exec(text))) {
                 this.addDiagnostic(
                     symbol.range,
                     `Incomplete LOD expression. Specify an aggregation type: FIXED, INCLUDE, or EXCLUDE.`,
@@ -269,7 +269,7 @@ export class AdvancedErrorRecovery {
             }
             
             // Check for missing aggregation function
-            if (!text.match(/\b(SUM|AVG|MIN|MAX|COUNT|COUNTD|ATTR|MEDIAN|STDEV|VAR)\s*\(/i)) {
+            if (!(/\b(SUM|AVG|MIN|MAX|COUNT|COUNTD|ATTR|MEDIAN|STDEV|VAR)\s*\(/i.exec(text))) {
                 this.addDiagnostic(
                     symbol.range,
                     `LOD expression may be missing an aggregation function (SUM, AVG, COUNT, etc.).`,
@@ -310,7 +310,10 @@ export class AdvancedErrorRecovery {
                     // carry FIXED/INCLUDE/EXCLUDE are surfaced as LODExpression symbols
                     // and validated by processLODExpression(), so flagging here too
                     // would double-report.
-                    if (!/\b(FIXED|INCLUDE|EXCLUDE)\b/i.test(block)) {
+                    // A block with no colon is a table-scoped LOD such as
+                    // `{ MAX([Order Date]) }`, which Tableau accepts as shorthand for
+                    // `{ FIXED : MAX([Order Date]) }` -- it is complete, not missing a type.
+                    if (block.includes(':') && !/\b(FIXED|INCLUDE|EXCLUDE)\b/i.test(block)) {
                         const range = Range.create(
                             document.positionAt(blockStart),
                             document.positionAt(i + 1)
@@ -484,7 +487,7 @@ export class AdvancedErrorRecovery {
     /**
      * R2.5: Handle partial expressions during editing
      */
-    private handlePartialExpression(line: string, lineIndex: number, document: TextDocument, blockBalance: { paren: number; bracket: number; brace: number } = { paren: 0, bracket: 0, brace: 0 }, hasFollowingContentLine: boolean = false): void {
+    private handlePartialExpression(line: string, lineIndex: number, document: TextDocument, blockBalance: { paren: number; bracket: number; brace: number } = { paren: 0, bracket: 0, brace: 0 }, hasFollowingContentLine = false): void {
         const range = Range.create(lineIndex, 0, lineIndex, line.length);
 
         // Determine the type of partial expression

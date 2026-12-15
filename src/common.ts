@@ -56,7 +56,7 @@ export interface CachedDocument extends ParsedDocument {
 }
 
 // A cache to hold parsed documents to avoid re-parsing on every request.
-export const parsedDocumentCache: Map<string, CachedDocument> = new Map();
+export const parsedDocumentCache = new Map<string, CachedDocument>();
 
 // Change tracking for incremental parsing
 export interface DocumentChange {
@@ -147,6 +147,28 @@ export const FUNCTION_SIGNATURES: Record<string, [number, number]> = {
     'MAKEPOINT': [2, Infinity], 'MAKELINE': [2, 2], 'DISTANCE': [3, 3],
     'BUFFER': [3, 3], 'AREA': [2, 2], 'LENGTH': [2, 2],
 
+    'INTERSECTS': [2, 2], 'OUTLINE': [1, 1], 'SHAPETYPE': [1, 1],
+    // Remaining documented date, statistical and user functions
+    'WEEK': [1, 1], 'WINDOW_COVARP': [2, 4],
+    'USERATTRIBUTE': [1, 1], 'USERATTRIBUTEINCLUDES': [2, 2],
+    // Pass-through SQL (the SQL template plus any number of substituted expressions)
+    'RAWSQL_BOOL': [1, Infinity], 'RAWSQL_DATE': [1, Infinity], 'RAWSQL_DATETIME': [1, Infinity],
+    'RAWSQL_INT': [1, Infinity], 'RAWSQL_REAL': [1, Infinity], 'RAWSQL_SPATIAL': [1, Infinity],
+    'RAWSQL_STR': [1, Infinity],
+    'RAWSQLAGG_BOOL': [1, Infinity], 'RAWSQLAGG_DATE': [1, Infinity], 'RAWSQLAGG_DATETIME': [1, Infinity],
+    'RAWSQLAGG_INT': [1, Infinity], 'RAWSQLAGG_REAL': [1, Infinity], 'RAWSQLAGG_STR': [1, Infinity],
+    // Analytics extensions (script or model name plus its arguments)
+    'SCRIPT_BOOL': [1, Infinity], 'SCRIPT_INT': [1, Infinity], 'SCRIPT_REAL': [1, Infinity],
+    'SCRIPT_STR': [1, Infinity],
+    'MODEL_EXTENSION_BOOL': [2, Infinity], 'MODEL_EXTENSION_INT': [2, Infinity],
+    'MODEL_EXTENSION_REAL': [2, Infinity], 'MODEL_EXTENSION_STR': [2, Infinity],
+    // Data-source-specific functions (Hadoop Hive, Google BigQuery and similar)
+    'XPATH_BOOLEAN': [2, 2], 'XPATH_DOUBLE': [2, 2], 'XPATH_FLOAT': [2, 2], 'XPATH_INT': [2, 2],
+    'XPATH_LONG': [2, 2], 'XPATH_SHORT': [2, 2], 'XPATH_STRING': [2, 2],
+    'GET_JSON_OBJECT': [2, 2], 'PARSE_URL': [2, 2], 'PARSE_URL_QUERY': [2, 2],
+    'DOMAIN': [1, 1], 'HOST': [1, 1], 'TLD': [1, 1], 'GROUP_CONCAT': [1, 2], 'LOG2': [1, 1],
+    'LTRIM_THIS': [2, 2], 'RTRIM_THIS': [2, 2],
+    'TIMESTAMP_TO_USEC': [1, 1], 'USEC_TO_TIMESTAMP': [1, 1],
     // LOD Keywords (not functions, but good to have here)
     'FIXED': [1, Infinity], 'INCLUDE': [1, Infinity], 'EXCLUDE': [1, Infinity]
 };

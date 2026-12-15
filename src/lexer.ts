@@ -69,7 +69,7 @@ export interface Token {
 
 // A map of reserved keywords and their corresponding token types.
 // Keywords are case-insensitive, so we store them in uppercase.
-const keywords: Map<string, TokenType> = new Map([
+const keywords = new Map<string, TokenType>([
   ['IF', TokenType.If],
   ['THEN', TokenType.Then],
   ['ELSE', TokenType.Else],

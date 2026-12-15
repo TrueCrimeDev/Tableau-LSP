@@ -49,10 +49,10 @@ function parseLogLevelSetting(value: string | undefined): LogLevel {
 class Logger {
     private outputChannel: vscode.OutputChannel;
     private logLevel: LogLevel = LogLevel.INFO;
-    private fileLoggingEnabled: boolean = false;
+    private fileLoggingEnabled = false;
     private logFilePath?: string;
     private logBuffer: LogEntry[] = [];
-    private maxBufferSize: number = 1000;
+    private maxBufferSize = 1000;
     private statistics: LogStatistics;
 
     constructor() {

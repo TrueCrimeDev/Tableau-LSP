@@ -1,6 +1,6 @@
 import { resolveNames } from '../extract/nameResolver.js';
 import { scanFormattingXml } from '../parsers/formatStripper.js';
-import { buildWorkbookFieldContext, WorkbookDataField } from '../services/workbookFieldContext.js';
+import { WorkbookDataField, buildWorkbookFieldContext } from '../services/workbookFieldContext.js';
 import { sanitizeWorkbookFormula, sanitizeWorkbookText } from './untrustedText.js';
 
 export type DigestFocus = 'borders' | 'calcs' | 'fields';
@@ -39,7 +39,7 @@ function promptLabel(text: string): string {
 }
 
 function attrOf(tag: string, name: string): string | undefined {
-    const m = tag.match(new RegExp(`${name}=(['"])(.*?)\\1`));
+    const m = new RegExp(`${name}=(['"])(.*?)\\1`).exec(tag);
     return m?.[2];
 }
 
@@ -88,15 +88,15 @@ function summariseStyleBody(styleBody: string): StyleRuleSummary[] {
 
 /** The worksheet's own table <style> — the region before panes/rows/cols. */
 function worksheetTableStyle(tableXml: string): StyleRuleSummary[] {
-    const tailMatch = tableXml.match(/<(?:panes|rows|cols)[\s>]/);
+    const tailMatch = /<(?:panes|rows|cols)[\s>]/.exec(tableXml);
     const head = tableXml.slice(0, tailMatch?.index ?? tableXml.length);
-    const style = head.match(/<style>([\s\S]*?)<\/style>/);
+    const style = /<style>([\s\S]*?)<\/style>/.exec(head);
     return style ? summariseStyleBody(style[1]) : [];
 }
 
 /** Style rules from every <pane><style> in the worksheet's <panes> block. */
 function worksheetPaneStyles(tableXml: string): StyleRuleSummary[] {
-    const panes = tableXml.match(/<panes>[\s\S]*?<\/panes>/)?.[0];
+    const panes = (/<panes>[\s\S]*?<\/panes>/.exec(tableXml))?.[0];
     if (!panes) { return []; }
     const rules: StyleRuleSummary[] = [];
     const styleRe = /<style>([\s\S]*?)<\/style>/g;
@@ -120,7 +120,7 @@ function collectWorksheets(xml: string): WorksheetInfo[] {
     while ((m = wsRe.exec(xml)) !== null) {
         const openTag = m[0].slice(0, m[0].indexOf('>') + 1);
         const name = attrOf(openTag, 'name') ?? '(unnamed)';
-        const table = m[0].match(/<table\b[^>]*>[\s\S]*?<\/table>/)?.[0] ?? '';
+        const table = (/<table\b[^>]*>[\s\S]*?<\/table>/.exec(m[0]))?.[0] ?? '';
         sheets.push({
             name: decodeLabel(name),
             styleRules: worksheetTableStyle(table),
@@ -133,15 +133,15 @@ function collectWorksheets(xml: string): WorksheetInfo[] {
 /** Workbook-level <style> lives before <worksheets>; FCP-mangled names count. */
 function workbookLevelStyle(xml: string): StyleRuleSummary[] {
     const beforeSheets = datasourcesRegion(xml);
-    const style = beforeSheets.match(/<(_\.fcp\.[^>]*?\.)?style>([\s\S]*?)<\/(?:_\.fcp\.[^>]*?\.)?style>/);
+    const style = /<(_\.fcp\.[^>]*?\.)?style>([\s\S]*?)<\/(?:_\.fcp\.[^>]*?\.)?style>/.exec(beforeSheets);
     return style ? summariseStyleBody(style[2]) : [];
 }
 
 /** Dashboard <zone-style> formats, per dashboard. */
-function collectDashboardStyles(xml: string): Array<{ name: string; formats: string[] }> {
-    const dashboards = xml.match(/<dashboards>[\s\S]*?<\/dashboards>/)?.[0];
+function collectDashboardStyles(xml: string): { name: string; formats: string[] }[] {
+    const dashboards = (/<dashboards>[\s\S]*?<\/dashboards>/.exec(xml))?.[0];
     if (!dashboards) { return []; }
-    const out: Array<{ name: string; formats: string[] }> = [];
+    const out: { name: string; formats: string[] }[] = [];
     const dashRe = /<dashboard\b([^>]*)>([\s\S]*?)<\/dashboard>/g;
     let m: RegExpExecArray | null;
     while ((m = dashRe.exec(dashboards)) !== null) {
@@ -187,8 +187,8 @@ export function collectCalculations(xml: string): CalcInfo[] {
     let m: RegExpExecArray | null;
     while ((m = colRe.exec(region)) !== null) {
         if (m[1] === undefined) { continue; }
-        if (/param-domain-type=/.test(m[1])) { continue; } // parameters are not calcs
-        const formulaTag = m[2].match(/<calculation\b[^>]*formula=(['"])([\s\S]*?)\1/);
+        if (m[1].includes('param-domain-type=')) { continue; } // parameters are not calcs
+        const formulaTag = /<calculation\b[^>]*formula=(['"])([\s\S]*?)\1/.exec(m[2]);
         if (!formulaTag) { continue; }
         const caption = decodeEntities(attrOf(m[1], 'caption') ?? attrOf(m[1], 'name') ?? '(unnamed)');
         const formula = decodeEntities(formulaTag[2]);
@@ -275,9 +275,9 @@ function capLines(lines: string[], budget: number, note: string): string[] {
 export function buildWorkbookDigest(
     xml: string,
     focus?: DigestFocus,
-    workbookName: string = 'Workbook.twb',
+    workbookName = 'Workbook.twb',
     sourceUri?: string,
-    query: string = '',
+    query = '',
     /** Skip the field cap. Authoring a calculation needs every exact name. */
     fullFields = false
 ): string {
@@ -334,7 +334,7 @@ export function buildWorkbookDigest(
         const lowerQuery = query.toLowerCase();
         const ordered = [
             ...fields.filter(field => lowerQuery && lowerQuery.includes(field.name.toLowerCase())),
-            ...fields.filter(field => !lowerQuery || !lowerQuery.includes(field.name.toLowerCase())),
+            ...fields.filter(field => !lowerQuery?.includes(field.name.toLowerCase())),
         ];
         const selected = ordered.slice(0, focus === 'fields' || fullFields ? ordered.length : MAX_FIELDS);
         const grouped = new Map<string, WorkbookDataField[]>();

@@ -3,7 +3,7 @@ import { InstructionSource, composeCustomInstructions } from './customInstructio
 import { NO_WORKBOOK_MESSAGE, resolveWorkbookUri } from './activeWorkbook.js';
 import { TABLEAU_CALCULATION_PRIMER } from './calculationPrimer.js';
 import { TWB_AGENT_PRIMER } from './twbPrimer.js';
-import { buildWorkbookDigest, DigestFocus } from './workbookDigest.js';
+import { DigestFocus, buildWorkbookDigest } from './workbookDigest.js';
 import { conversationHistory } from './chatHistory.js';
 import { loadProjectInstructions } from './projectInstructions.js';
 import { readWorkbookXml } from '../services/workbookFieldContextManager.js';
@@ -49,7 +49,7 @@ export function composeTableauMessages(
     xml: string,
     prompt: string,
     command?: string,
-    workbookName: string = 'Workbook.twb',
+    workbookName = 'Workbook.twb',
     sourceUri?: string,
     instructions: readonly InstructionSource[] = []
 ): { context: string; question: string } {

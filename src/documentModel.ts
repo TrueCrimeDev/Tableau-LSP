@@ -1,5 +1,5 @@
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { Range, Diagnostic, DiagnosticSeverity } from 'vscode-languageserver';
+import { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver';
 import { Symbol, SymbolType } from './common.js';
 import { AdvancedErrorRecovery } from './errorRecovery.js';
 
@@ -69,8 +69,8 @@ export function parseDocumentLegacy(document: TextDocument): {
 
     // Find every top-level conditional keyword in a line, skipping string literals,
     // [bracketed] field refs, and characters inside identifiers (so IIF / ENDED never match).
-    const scanConditionalKeywords = (code: string): Array<{ kw: string; index: number }> => {
-        const out: Array<{ kw: string; index: number }> = [];
+    const scanConditionalKeywords = (code: string): { kw: string; index: number }[] => {
+        const out: { kw: string; index: number }[] = [];
         let inStr = false; let strCh = ''; let bracket = 0;
         for (let k = 0; k < code.length; k++) {
             const c = code[k];
@@ -368,10 +368,10 @@ function parseExpression(line: string, lineNumber: number): Symbol[] {
  */
 function scanStringLiterals(text: string): {
     masked: string;
-    literals: Array<{ index: number; text: string }>;
+    literals: { index: number; text: string }[];
 } {
     const masked = [...text];
-    const literals: Array<{ index: number; text: string }> = [];
+    const literals: { index: number; text: string }[] = [];
     let bracketDepth = 0;
 
     for (let index = 0; index < text.length; index++) {
@@ -429,7 +429,7 @@ function removeFieldBrackets(text: string): string {
 /**
  * Enhanced function argument extraction with better multi-line support
  */
-function extractFunctionArguments(text: string, startPos: number): Array<{text: string, range: Range}> | undefined {
+function extractFunctionArguments(text: string, startPos: number): {text: string, range: Range}[] | undefined {
     const parenStart = text.indexOf('(', startPos);
     if (parenStart === -1) return undefined;
     
@@ -598,8 +598,8 @@ function parseExpressionTree(text: string, startLine: number, startChar: number)
         }
         return hi - 1;
     };
-    const splitArgs = (lo: number, hi: number): Array<{ text: string; range: Range }> => {
-        const args: Array<{ text: string; range: Range }> = [];
+    const splitArgs = (lo: number, hi: number): { text: string; range: Range }[] => {
+        const args: { text: string; range: Range }[] = [];
         let depth = 0, bracketDepth = 0, start = lo;
         for (let i = lo; i < hi; i++) {
             const c = text[i];
@@ -627,7 +627,7 @@ function parseExpressionTree(text: string, startLine: number, startChar: number)
             }
             if (c === '{') {
                 const s = i; let d = 1; i++; while (i < hi && d > 0) { if (text[i] === '{') { d++; } else if (text[i] === '}') { d--; } i++; }
-                const kw = (text.slice(s + 1, i - 1).match(/^\s*(FIXED|INCLUDE|EXCLUDE)\b/i) || [])[1];
+                const kw = ((/^\s*(FIXED|INCLUDE|EXCLUDE)\b/i.exec(text.slice(s + 1, i - 1))) || [])[1];
                 const lod: Symbol = { name: (kw || 'LOD').toUpperCase(), type: SymbolType.LODExpression, range: Range.create(offPos(s), offPos(i)), text: text.slice(s, i), children: [] };
                 parse(s + 1, i - 1, lod.children!);
                 sink.push(lod);
@@ -679,7 +679,7 @@ function parseMultiLineExpression(expression: string, startLine: number): Symbol
     const trimmedExpression = expression.trim();
 
     // Check if this is a multi-line function call
-    const functionMatch = trimmedExpression.match(/^([A-Z_][A-Z0-9_]*)\s*\(/i);
+    const functionMatch = /^([A-Z_][A-Z0-9_]*)\s*\(/i.exec(trimmedExpression);
     if (functionMatch && !LOGICAL_OPERATORS.has(functionMatch[1].toUpperCase())) {
         // Recursively parse the whole call into a nested tree so inner IIF/IF calls
         // and field references at every depth become real symbols.
@@ -762,7 +762,7 @@ export function isContextualChange(document: TextDocument, changedLines: Set<num
             const line = lines[lineNum].trim();
             
             // Keywords that affect parsing context
-            if (line.match(/^\s*(IF|THEN|ELSEIF|ELSE|END|CASE|WHEN)\b/i)) {
+            if (/^\s*(IF|THEN|ELSEIF|ELSE|END|CASE|WHEN)\b/i.exec(line)) {
                 return true;
             }
             

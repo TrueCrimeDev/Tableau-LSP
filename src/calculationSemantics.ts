@@ -1,4 +1,4 @@
-import { Token, TokenType as T, tokenize } from './lexer.js';
+import { TokenType as T, Token, tokenize } from './lexer.js';
 
 type ValueType = 'number' | 'string' | 'boolean' | 'date' | 'null' | 'unknown';
 type Aggregation = 'constant' | 'row' | 'aggregate' | 'unknown';

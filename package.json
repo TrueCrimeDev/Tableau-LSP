@@ -86,7 +86,7 @@
         "canBeReferencedInPrompt": true,
         "icon": "$(table)",
         "userDescription": "List every field, calculated field and parameter in the active Tableau workbook",
-        "modelDescription": "Returns the complete, uncapped inventory of the active Tableau workbook's datasource fields, calculated fields (with their formulas) and parameters, grouped by datasource, with each field's Tableau datatype and role. Call this before writing or editing any Tableau formula, and before answering any question about which fields exist â€” the workbook digest's field list is capped and may omit fields, while this tool omits nothing. A field absent from this output does not exist in the workbook.",
+        "modelDescription": "Returns the complete, uncapped inventory of the active Tableau workbook's datasource fields, calculated fields (with their formulas) and parameters, grouped by datasource, with each field's Tableau datatype and role. Call this before writing or editing any Tableau formula, and before answering any question about which fields exist — the workbook digest's field list is capped and may omit fields, while this tool omits nothing. A field absent from this output does not exist in the workbook.",
         "tags": [
           "tableau",
           "workbook"
@@ -122,7 +122,7 @@
         "canBeReferencedInPrompt": true,
         "icon": "$(add)",
         "userDescription": "Write a calculated field into the selected .twb or .twbx workbook",
-        "modelDescription": "Creates or overwrites a calculated field in the user's live .twb or .twbx workbook file on disk. Use this whenever the user asks to add, create, build, write, fix or change a calculation, calculated field, measure or dimension â€” do not print XML for the user to paste instead. The formula must be Tableau calculation syntax (for example SUM([Profit]) / SUM([Sales])), not XML, and every field it references must exist in tableau_listFields output. VS Code shows the user a confirmation prompt before the file is written, the extension takes a timestamped backup first, and the edit is rolled back automatically if the resulting workbook fails validation. Packaged .twbx edits preserve embedded data and assets. Packages containing multiple .twb files are rejected as ambiguous. Tableau must reopen the workbook to display the new field.",
+        "modelDescription": "Creates or overwrites a calculated field in the user's live .twb or .twbx workbook file on disk. Use this whenever the user asks to add, create, build, write, fix or change a calculation, calculated field, measure or dimension — do not print XML for the user to paste instead. The formula must be Tableau calculation syntax (for example SUM([Profit]) / SUM([Sales])), not XML, and every field it references must exist in tableau_listFields output. VS Code shows the user a confirmation prompt before the file is written, the extension takes a timestamped backup first, and the edit is rolled back automatically if the resulting workbook fails validation. Packaged .twbx edits preserve embedded data and assets. Packages containing multiple .twb files are rejected as ambiguous. Tableau must reopen the workbook to display the new field.",
         "tags": [
           "tableau",
           "workbook",
@@ -972,12 +972,8 @@
   },
   "devDependencies": {
     "@types/jest": "^29.5.12",
-    "@types/libsodium-wrappers": "^0.7.14",
-    "@types/lodash-es": "^4.17.12",
     "@types/node": "^20.0.0",
-    "@types/semver": "^7.5.8",
     "@types/vscode": "1.95.0",
-    "@types/which": "^2.0.1",
     "@vscode/test-electron": "^2.5.2",
     "@vscode/vsce": "^2.24.0",
     "@vscode/webview-ui-toolkit": "^1.4.0",
@@ -993,16 +989,11 @@
     "vscode-uri": "^3.2.0"
   },
   "dependencies": {
-    "camelcase": "^7.0.1",
     "fast-xml-parser": "^4.4.0",
     "jszip": "^3.10.1",
-    "libsodium-wrappers": "^0.7.15",
-    "lodash-es": "^4.17.21",
     "saxes": "^6.0.0",
-    "semver": "^7.5.2",
     "vscode-languageclient": "10.0.0-next.15",
     "vscode-languageserver": "^9.0.1",
-    "vscode-languageserver-textdocument": "^1.0.12",
-    "which": "^3.0.0"
+    "vscode-languageserver-textdocument": "^1.0.12"
   }
 }

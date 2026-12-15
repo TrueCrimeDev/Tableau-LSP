@@ -26,7 +26,7 @@ function createSidebar() {
         'scale-base-swatch', 'scale-base-hex', 'scale-steps', 'scale-easing',
         'scale-generate', 'scale-preview', 'scale-apply', 'blend-start-swatch', 'blend-start-hex',
         'blend-end-swatch', 'blend-end-hex', 'blend-steps', 'blend-easing', 'blend-colorspace',
-        'blend-generate', 'blend-preview', 'blend-apply', 'theme-list',
+        'blend-generate', 'blend-preview', 'blend-apply', 'theme-list', 'open-formatting-panel-btn',
     ]) { controls.set(id, new Control()); }
     const messages: Record<string, unknown>[] = [];
     const listeners: ((event: { data: unknown }) => void)[] = [];
@@ -92,5 +92,22 @@ describe('palette sidebar persistence', () => {
         ui.receive({ type: 'palettesLoaded', palettes: [palette], replaceDraft: true });
         expect(ui.control('palette-name').value).toBe('Original');
         expect(ui.control('palette-unsaved-state').textContent).toBe('No unsaved palette changes.');
+    });
+});
+
+describe('sidebar header actions', () => {
+    it('opens the formatting panel from the header arrow without toggling the section', () => {
+        const ui = createSidebar();
+        const stopPropagation = jest.fn();
+        ui.control('open-formatting-panel-btn').listeners.get('click')?.({ stopPropagation });
+        expect(ui.messages.at(-1)).toEqual({ type: 'openFormattingPanel' });
+        expect(stopPropagation).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps inline event handlers out of the sidebar HTML, where the webview script policy blocks them', () => {
+        const view = readFileSync(join(__dirname, '../../views/parsingGuideView.ts'), 'utf8');
+        const html = view.slice(view.indexOf('<!DOCTYPE html>'));
+        expect(html.length).toBeGreaterThan(1000);
+        expect(html.match(/<[a-z][^<>]*\son[a-z]+\s*=\s*["'][^<>]*>/gi) ?? []).toEqual([]);
     });
 });

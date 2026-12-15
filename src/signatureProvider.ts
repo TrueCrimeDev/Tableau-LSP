@@ -1,13 +1,13 @@
 import {
-  SignatureHelp,
-  SignatureInformation,
   MarkupKind,
   Position,
-  Range
+  Range,
+  SignatureHelp,
+  SignatureInformation
 } from 'vscode-languageserver';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { performance } from 'perf_hooks';
-import { ParsedDocument, Symbol, SymbolType, FUNCTION_SIGNATURES } from './common.js';
+import { FUNCTION_SIGNATURES, ParsedDocument, Symbol, SymbolType } from './common.js';
 
 /**
  * R5.4: Performance optimization configuration
@@ -381,7 +381,7 @@ function buildFunctionSignature(name: string, activeParameter: number): Signatur
  * Find the keyword of the innermost unclosed LOD brace before the cursor.
  */
 function findEnclosingLOD(text: string): 'FIXED' | 'INCLUDE' | 'EXCLUDE' | null {
-  const stack: Array<'FIXED' | 'INCLUDE' | 'EXCLUDE' | null> = [];
+  const stack: ('FIXED' | 'INCLUDE' | 'EXCLUDE' | null)[] = [];
   let inString = false;
   let stringChar = '';
 
@@ -435,7 +435,7 @@ function buildLODSignature(keyword: 'FIXED' | 'INCLUDE' | 'EXCLUDE'): SignatureH
  * (no matching END) before the cursor.
  */
 function findEnclosingConditional(text: string): 'IF' | 'CASE' | null {
-  const stack: Array<'IF' | 'CASE'> = [];
+  const stack: ('IF' | 'CASE')[] = [];
   let inString = false;
   let stringChar = '';
   let bracketDepth = 0;
@@ -595,7 +595,7 @@ function createSignatureSymbolIndex(symbols: Symbol[]): SignatureSymbolIndex {
   const conditionalBlocks: Symbol[] = [];
   const symbolsByLine = new Map<number, Symbol[]>();
   
-  function indexSymbol(symbol: Symbol, depth: number = 0): void {
+  function indexSymbol(symbol: Symbol, depth = 0): void {
     // Prevent excessive recursion
     if (depth > SIGNATURE_PERFORMANCE_CONFIG.MAX_NESTING_DEPTH) {
       return;
@@ -1037,7 +1037,7 @@ export const SignaturePerformanceAPI = {
   /**
    * Test signature help performance with sample data
    */
-  async testPerformance(samplePositions: Array<{ line: number; character: number }>): Promise<{
+  async testPerformance(samplePositions: { line: number; character: number }[]): Promise<{
     averageTime: number;
     maxTime: number;
     minTime: number;

@@ -2,30 +2,30 @@
 
 import {
     CancellationToken,
+    CodeAction,
+    CodeActionParams,
+    Diagnostic,
+    DiagnosticSeverity,
     DocumentSymbolParams,
     Range,
     SymbolInformation,
-    WorkspaceSymbolParams,
-    Diagnostic,
-    DiagnosticSeverity,
     SymbolKind,
-    CodeAction,
-    CodeActionParams
+    WorkspaceSymbolParams
 } from 'vscode-languageserver';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { pathToFileURL } from 'url';
 import {
-    parsedDocumentCache,
-    ParsedDocument,
     CachedDocument,
+    FUNCTION_SIGNATURES,
+    ParsedDocument,
     Symbol,
     SymbolType,
-    FUNCTION_SIGNATURES
+    parsedDocumentCache
 } from './common.js';
 import { FieldParser } from './fieldParser.js';
 import { isCodeOffset, isDatasourceQualifier, precedingDatasource } from './fieldReferenceContext.js';
 import { JSDocParser } from './jsdocParser.js';
-import { tokenize, TokenType } from './lexer.js';
+import { TokenType, tokenize } from './lexer.js';
 import { nameEditDistance, rankNameSuggestions } from './quickFixSuggestions.js';
 
 // REGEX CONSTANTS - inspired by your tmLanguage file
@@ -53,7 +53,7 @@ function parseDocument(document: TextDocument): ParsedDocument {
     const diagnostics: Diagnostic[] = [];
 
     // 1. Find the Calculation Name (our convention)
-    const nameMatch = text.match(CALC_NAME_REGEX);
+    const nameMatch = CALC_NAME_REGEX.exec(text);
     if (nameMatch) {
         const line = text.substring(0, nameMatch.index).split('\n').length - 1;
         symbols.push({
@@ -234,7 +234,7 @@ export async function workspaceSymbolProvider(params: WorkspaceSymbolParams, _to
     for (const parsedDoc of parsedDocumentCache.values()) {
         const calcNameSymbol = parsedDoc.symbols.find(s => s.type === SymbolType.CalculationName);
         
-        if (calcNameSymbol && calcNameSymbol.name.toLowerCase().includes(query)) {
+        if (calcNameSymbol?.name.toLowerCase().includes(query)) {
             symbols.push(
                 SymbolInformation.create(
                     calcNameSymbol.name,
@@ -249,7 +249,7 @@ export async function workspaceSymbolProvider(params: WorkspaceSymbolParams, _to
     return symbols;
 }
 
-import { Location, Position, Range as LSRange } from 'vscode-languageserver';
+import { Range as LSRange, Location, Position } from 'vscode-languageserver';
 
 // --- LSP Feature Stubs ---
 
@@ -261,7 +261,7 @@ function parseTwblDefinitions(twblContent: string): Map<string, { line: number, 
     const lines = twblContent.split(/\r?\n/);
     const fnSigRegex = /^([A-Z_][A-Z0-9_]*)(\s*\(.*\)\s*=>\s*\w+)/; // e.g. ABS(number: Number) => Number
     for (let i = 0; i < lines.length; ++i) {
-        const m = lines[i].match(fnSigRegex);
+        const m = fnSigRegex.exec(lines[i]);
         if (m) {
             map.set(m[1], { line: i, signature: m[0] });
         }
@@ -273,7 +273,7 @@ function parseTwblDefinitions(twblContent: string): Map<string, { line: number, 
  * Provide code actions (quick fixes) for diagnostics.
  */
 export function provideCodeActions(params: CodeActionParams, document: TextDocument): CodeAction[] {
-    if (!params.context || !params.context.diagnostics) return [];
+    if (!params.context?.diagnostics) return [];
     const diagnostics = params.context.diagnostics;
     const text = document.getText();
     const tokens = tokenize(text);

@@ -10,16 +10,16 @@
  * - Normalized and keyword-uppercased formulas
  */
 
-import { workspace, window, Uri } from 'vscode';
+import { Uri, window, workspace } from 'vscode';
 import {
     ExtractedCalculation,
+    ExtractedDashboard,
     ExtractedDatasource,
     ExtractedField,
-    ExtractedParameter,
     ExtractedFilter,
-    ExtractedDashboard,
-    ExtractedWorksheet,
     ExtractedHierarchy,
+    ExtractedParameter,
+    ExtractedWorksheet,
     ExtractionResult
 } from './types.js';
 import { normalizeFormula, uppercaseKeywords } from './normalize.js';

@@ -4,7 +4,7 @@
  * Performance monitoring utility for incremental parsing
  */
 export class PerformanceMonitor {
-    private static metrics: Map<string, PerformanceMetric> = new Map();
+    private static metrics = new Map<string, PerformanceMetric>();
     private static enabled = true;
     
     /**

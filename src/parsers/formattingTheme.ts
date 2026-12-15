@@ -1,10 +1,6 @@
-export interface StyleElementValues {
-    [attr: string]: string | null;
-}
+export type StyleElementValues = Record<string, string | null>;
 
-export interface WorkbookTheme {
-    [element: string]: StyleElementValues;
-}
+export type WorkbookTheme = Record<string, StyleElementValues>;
 
 export const KNOWN_ELEMENTS: Record<string, string[]> = {
     'all':                   ['font-color', 'font-family'],
@@ -276,12 +272,12 @@ export function xmlToThemeJson(xml: string): object {
 export function validateThemeJson(theme: unknown): string | null {
     if (typeof theme !== 'object' || theme === null) { return 'Theme must be a JSON object'; }
     const t = theme as Record<string, unknown>;
-    if (t['version'] !== '1.0.0') { return 'version must be "1.0.0"'; }
+    if (t.version !== '1.0.0') { return 'version must be "1.0.0"'; }
     if (!VALID_BASE_THEMES.includes(t['base-theme'] as string)) {
         return `base-theme must be one of: ${VALID_BASE_THEMES.join(', ')}`;
     }
-    if (t['styles'] && typeof t['styles'] === 'object') {
-        for (const [elem, attrs] of Object.entries(t['styles'] as object)) {
+    if (t.styles && typeof t.styles === 'object') {
+        for (const [elem, attrs] of Object.entries(t.styles)) {
             if (!(elem in KNOWN_ELEMENTS)) { return `Unknown style element: "${elem}"`; }
             for (const [attr, val] of Object.entries(attrs as object)) {
                 if (!KNOWN_ELEMENTS[elem].includes(attr)) {

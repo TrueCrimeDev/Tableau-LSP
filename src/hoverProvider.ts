@@ -2,8 +2,8 @@ import { Hover, HoverParams, MarkupContent, MarkupKind } from 'vscode-languagese
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { parseDocument } from './documentModel.js';
 import { JSDocParser, JSDocSymbol } from './jsdocParser.js';
-import { SymbolType, Symbol } from './common.js';
-import { FieldParser, CustomField } from './fieldParser.js';
+import { Symbol, SymbolType } from './common.js';
+import { CustomField, FieldParser } from './fieldParser.js';
 import { isCodeOffset, isDatasourceQualifier, precedingDatasource } from './fieldReferenceContext.js';
 
 interface SymbolInfo {
@@ -733,7 +733,7 @@ function detectCalculationContext(document: TextDocument, position: { line: numb
         // Scan upwards for nearest header
         for (let line = position.line; line >= 0; line--) {
             const text = getLineText(document, line);
-            const match = text.match(headerRegex);
+            const match = headerRegex.exec(text);
             if (match) {
                 const name = match[1];
                 const description = match[2];

@@ -2,7 +2,7 @@ import { ParamInfo, collectParameters } from './workbookDigest.js';
 import { WorkbookDataField, buildWorkbookFieldContext } from '../services/workbookFieldContext.js';
 import { listWorkbookDatasources } from '../parsers/workbookCalculations.js';
 import { resolveNames } from '../extract/nameResolver.js';
-import { sanitizeWorkbookText, sanitizeWorkbookFormula } from './untrustedText.js';
+import { sanitizeWorkbookFormula, sanitizeWorkbookText } from './untrustedText.js';
 
 /**
  * The complete, uncapped field inventory for a workbook.

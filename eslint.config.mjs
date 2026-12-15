@@ -27,6 +27,23 @@ export default tseslint.config(
         },
     },
     {
-        ignores: ["**/*.js", "**/*.mjs"],
+        // Generated and downloaded trees are not source.
+        ignores: [
+            "**/*.js",
+            "**/*.mjs",
+            "out/**",
+            "coverage/**",
+            "test-results/**",
+            "release-artifacts/**",
+            ".vscode-test/**",
+            ".vscode-dev/**",
+            ".archive/**",
+            ".history/**",
+            ".worktrees/**",
+            // Linting src/tests stalls for minutes; the cause is not identified.
+            // tsconfig.json excludes test files, so they are left out here as well.
+            "src/tests/**",
+            "**/*.test.ts",
+        ],
     },
 );

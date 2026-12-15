@@ -56,7 +56,7 @@ export class FieldParser {
      */
     public setRuntimeFields(
         fields: CustomField[],
-        contextActive: boolean = true,
+        contextActive = true,
         datasourceFields: CustomField[] = fields
     ): void {
         this.runtimeContextActive = contextActive;
@@ -77,10 +77,10 @@ export class FieldParser {
             this.fieldMap.clear();
             this.datasourceFieldMaps.clear();
             this.parseDefinitionFile();
-            // eslint-disable-next-line no-console
+             
             console.log('[FieldParser] Reloaded field definitions');
         } catch (error) {
-            // eslint-disable-next-line no-console
+             
             console.error('[FieldParser] Failed to refresh field definitions:', error);
         }
     }
@@ -143,7 +143,7 @@ export class FieldParser {
 
             if (line.startsWith('/**')) {
                 // Handle single-line JSDoc: /** text */
-                const singleLineMatch = line.match(/^\/\*\*\s*(.*?)\s*\*\/\s*$/);
+                const singleLineMatch = /^\/\*\*\s*(.*?)\s*\*\/\s*$/.exec(line);
                 if (singleLineMatch) {
                     currentDescription = singleLineMatch[1].trim();
                     continue;

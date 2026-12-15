@@ -93,3 +93,42 @@ describe('real-world Tableau calculations', () => {
     });
   });
 });
+
+describe('documented Tableau syntax is not reported as a problem', () => {
+  const unknownFunction = (src: string) => diagsFor(src).filter(d => /Unknown function/.test(d.message));
+  const incompleteLod = (src: string) => diagsFor(src).filter(d => /Incomplete LOD/.test(d.message));
+
+  it.each([
+    `WEEK([Order Date])`,
+    `RAWSQL_REAL("%1 * 2", [Sales])`,
+    `RAWSQLAGG_INT("SUM(%1)", [Quantity])`,
+    `SCRIPT_REAL("return _arg1", SUM([Sales]))`,
+    `MODEL_EXTENSION_REAL("model", "x", SUM([Sales]))`,
+    `INTERSECTS([Store Area], [Delivery Zone])`,
+    `USERATTRIBUTE('Region') = [Region]`,
+    `XPATH_STRING([Payload], 'order/id')`,
+    `WINDOW_COVARP(SUM([Sales]), SUM([Profit]))`,
+    `IF WEEK([Order Date]) > 26 THEN RAWSQL_STR("%1", [Region]) ELSE USERATTRIBUTE('Region') END`,
+    `CASE SHAPETYPE([Geometry]) WHEN 'Point' THEN LOG2([Sales]) ELSE TIMESTAMP_TO_USEC([Order Date]) END`,
+    `IIF(INTERSECTS([Store Area], [Delivery Zone]), GET_JSON_OBJECT([Payload], '$.id'), PARSE_URL([Link], 'HOST'))`,
+    `GROUP_CONCAT([Region])`,
+    `MAKEPOINT([Lat], [Lon], 4326)`,
+  ])('recognizes %s', src => {
+    expect(unknownFunction(src)).toEqual([]);
+    // Error = 1, Warning = 2: a wrong argument count would surface here.
+    expect(diagsFor(src).filter(d => (d.severity ?? 1) <= 2).map(d => d.message)).toEqual([]);
+  });
+
+  it('still reports a function Tableau does not have', () => {
+    expect(unknownFunction(`NOT_A_TABLEAU_FUNCTION([Sales])`)).not.toEqual([]);
+  });
+
+  it('accepts a table-scoped LOD, which has neither a type keyword nor a colon', () => {
+    expect(incompleteLod(`{ MAX([Order Date]) }`)).toEqual([]);
+    expect(incompleteLod(`SUM([Sales]) / { SUM([Sales]) }`)).toEqual([]);
+  });
+
+  it('still reports an LOD whose type keyword is missing before the colon', () => {
+    expect(incompleteLod(`{ : SUM([Sales]) }`)).not.toEqual([]);
+  });
+});
