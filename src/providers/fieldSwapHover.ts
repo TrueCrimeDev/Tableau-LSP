@@ -39,7 +39,7 @@ export function orderSwapCandidates(
     const lower = currentName.toLowerCase();
     const current = fields.find(f => f.name.toLowerCase() === lower);
     const rest = fields.filter(f => f.name.toLowerCase() !== lower);
-    if (!current || !current.datatype) {
+    if (!current?.datatype) {
         return { current, sameType: [], other: rest };
     }
     return {

@@ -1,13 +1,13 @@
 import {
+    Position,
+    Range,
     SemanticTokens,
     SemanticTokensBuilder,
-    TextDocumentPositionParams,
-    Range,
-    Position
+    TextDocumentPositionParams
 } from 'vscode-languageserver';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { ParsedDocument, SymbolType, FUNCTION_SIGNATURES } from './common.js';
-import { tokenize, TokenType } from './lexer.js';
+import { FUNCTION_SIGNATURES, ParsedDocument, SymbolType } from './common.js';
+import { TokenType, tokenize } from './lexer.js';
 
 /**
  * R5.1: Token type mapping from lexer tokens to LSP semantic token types
@@ -43,7 +43,7 @@ function getSemanticTokenType(tokenType: TokenType, tokenValue: string): number 
         case TokenType.Fixed:
         case TokenType.Include:
         case TokenType.Exclude:
-            return TOKEN_TYPE_MAP['keyword'];
+            return TOKEN_TYPE_MAP.keyword;
 
         // Constants
         case TokenType.True:
@@ -51,20 +51,20 @@ function getSemanticTokenType(tokenType: TokenType, tokenValue: string): number 
         case TokenType.Null:
         case TokenType.Number:
         case TokenType.DateLiteral:
-            return TOKEN_TYPE_MAP['constant'];
+            return TOKEN_TYPE_MAP.constant;
 
         // Strings
         case TokenType.String:
-            return TOKEN_TYPE_MAP['string'];
+            return TOKEN_TYPE_MAP.string;
 
         // Comments (must be mapped, else they fall through to 'variable' and the
         // semantic layer overrides the grammar's green comment colour).
         case TokenType.Comment:
-            return TOKEN_TYPE_MAP['comment'];
+            return TOKEN_TYPE_MAP.comment;
 
         // Field references
         case TokenType.FieldReference:
-            return TOKEN_TYPE_MAP['variable'];
+            return TOKEN_TYPE_MAP.variable;
 
         // Operators
         case TokenType.Plus:
@@ -81,15 +81,15 @@ function getSemanticTokenType(tokenType: TokenType, tokenValue: string): number 
         case TokenType.GreaterEqual:
         case TokenType.Less:
         case TokenType.LessEqual:
-            return TOKEN_TYPE_MAP['operator'];
+            return TOKEN_TYPE_MAP.operator;
 
         // Identifiers (check if they're functions)
         case TokenType.Identifier:
             const upperValue = tokenValue.toUpperCase();
             if (FUNCTION_SIGNATURES[upperValue]) {
-                return TOKEN_TYPE_MAP['function'];
+                return TOKEN_TYPE_MAP.function;
             }
-            return TOKEN_TYPE_MAP['variable'];
+            return TOKEN_TYPE_MAP.variable;
 
         default:
             // Punctuation, whitespace, etc. — return -1 so the caller skips emitting a

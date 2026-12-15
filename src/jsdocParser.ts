@@ -40,12 +40,10 @@ export interface JSDocTypeProperty {
 interface JSDocParseResult {
     detail: string;
     tags?: Partial<JSDocSymbol>;
-    vars?: {
-        [name: string]: {
+    vars?: Record<string, {
             detail: string;
             type_str?: string;
-        }
-    };
+        }>;
     typedef?: JSDocType;
 }
 
@@ -149,14 +147,14 @@ export class JSDocParser {
             const nextNonCommentLine = this.findNextNonCommentLine(lines, lineIndex);
             if (nextNonCommentLine) {
                 // Try to match function signature with return type
-                let functionMatch = nextNonCommentLine.match(/^(\w+)\((.*?)\)\s*=>\s*(.+)$/);
+                const functionMatch = /^(\w+)\((.*?)\)\s*=>\s*(.+)$/.exec(nextNonCommentLine);
                 let name: string, params: string, returnType: string;
 
                 if (functionMatch) {
                     [, name, params, returnType] = functionMatch;
                 } else {
                     // Try to match function signature without return type (malformed)
-                    const malformedMatch = nextNonCommentLine.match(/^(\w+)\((.*?)\)\s*$/);
+                    const malformedMatch = /^(\w+)\((.*?)\)\s*$/.exec(nextNonCommentLine);
                     if (malformedMatch) {
                         [, name, params] = malformedMatch;
                         returnType = 'Any'; // Default return type for malformed signatures
@@ -244,7 +242,7 @@ export class JSDocParser {
         }
 
         const details: string[] = [];
-        let vars: { [name: string]: { detail: string; type_str?: string } } | undefined;
+        let vars: Record<string, { detail: string; type_str?: string }> | undefined;
         let tags: Partial<JSDocSymbol> | undefined;
         let currentType = '';
 
@@ -253,7 +251,7 @@ export class JSDocParser {
 
         for (let i = 0; i < sections.length; i++) {
             const section = sections[i];
-            const tagMatch = section.match(/^@(\w*)/);
+            const tagMatch = /^@(\w*)/.exec(section);
 
             if (!tagMatch) {
                 details.push(section);
@@ -269,7 +267,7 @@ export class JSDocParser {
                     const paramTypeResult = this.parseType(content);
                     currentType = paramTypeResult.type;
                     content = paramTypeResult.remaining;
-                    const paramMatch = content.match(/^\s*(\w+)/);
+                    const paramMatch = /^\s*(\w+)/.exec(content);
                     if (paramMatch) {
                         const paramName = paramMatch[1];
                         content = content.substring(paramMatch[0].length);
@@ -330,11 +328,11 @@ export class JSDocParser {
         let name = '';
         let typeDef = '';
         let description = '';
-        let properties: JSDocTypeProperty[] = [];
+        const properties: JSDocTypeProperty[] = [];
         let templateParams: string[] = [];
 
         // Find @typedef line
-        const typedefMatch = detail.match(/@typedef\s+\{([^}]+)\}\s+(\w+)/);
+        const typedefMatch = /@typedef\s+\{([^}]+)\}\s+(\w+)/.exec(detail);
         if (typedefMatch) {
             typeDef = typedefMatch[1].trim();
             name = typedefMatch[2].trim();
@@ -342,14 +340,14 @@ export class JSDocParser {
             detail = detail.replace(typedefMatch[0], '').trim();
         } else {
             // Try to match @typedef {object} TypeName
-            const altMatch = detail.match(/@typedef\s+\{([^}]+)\}\s+(\w+)/);
+            const altMatch = /@typedef\s+\{([^}]+)\}\s+(\w+)/.exec(detail);
             if (altMatch) {
                 typeDef = altMatch[1].trim();
                 name = altMatch[2].trim();
                 detail = detail.replace(altMatch[0], '').trim();
             } else {
                 // Try to match @typedef TypeName (no type)
-                const nameMatch = detail.match(/@typedef\s+(\w+)/);
+                const nameMatch = /@typedef\s+(\w+)/.exec(detail);
                 if (nameMatch) {
                     name = nameMatch[1].trim();
                     typeDef = 'Any';
@@ -359,7 +357,7 @@ export class JSDocParser {
         }
 
         // Find @template (generics)
-        const templateMatch = detail.match(/@template\s+([A-Za-z0-9_, ]+)/);
+        const templateMatch = /@template\s+([A-Za-z0-9_, ]+)/.exec(detail);
         if (templateMatch) {
             templateParams = templateMatch[1].split(',').map(s => s.trim());
             detail = detail.replace(templateMatch[0], '').trim();
@@ -369,10 +367,10 @@ export class JSDocParser {
         const propertyRegex = /@property\s+\{([^}]+)\}\s+(\[?\w+\]?)(?:\s*-\s*([^\n]+))?/g;
         let propMatch: RegExpExecArray | null;
         while ((propMatch = propertyRegex.exec(detail)) !== null) {
-            let propType = propMatch[1].trim();
-            let propName = propMatch[2].replace(/[\[\]]/g, '').trim();
-            let propDesc = propMatch[3]?.trim() || '';
-            let optional = propMatch[2].startsWith('[') && propMatch[2].endsWith(']');
+            const propType = propMatch[1].trim();
+            const propName = propMatch[2].replace(/[\[\]]/g, '').trim();
+            const propDesc = propMatch[3]?.trim() || '';
+            const optional = propMatch[2].startsWith('[') && propMatch[2].endsWith(']');
             properties.push({
                 name: propName,
                 type: propType,
@@ -401,7 +399,7 @@ export class JSDocParser {
         const cleanedLines: string[] = [];
 
         for (const line of lines) {
-            let cleaned = line.replace(/^\s*\*\s?/, '');
+            const cleaned = line.replace(/^\s*\*\s?/, '');
             if (cleanedLines.length === 0 && !cleaned.trim()) {
                 continue;
             }
@@ -412,7 +410,7 @@ export class JSDocParser {
             cleanedLines.pop();
         }
 
-        let result = cleanedLines.join('\n').trim();
+        const result = cleanedLines.join('\n').trim();
         if (!result.includes('\n') || result.length < 50) {
             return result;
         }
@@ -420,7 +418,7 @@ export class JSDocParser {
     }
 
     private parseType(str: string): { type: string; remaining: string } {
-        const typeMatch = str.match(/^\s*\{([^}]+)\}/);
+        const typeMatch = /^\s*\{([^}]+)\}/.exec(str);
         if (typeMatch) {
             return {
                 type: typeMatch[1].trim(),
@@ -532,7 +530,7 @@ const VALID_JSDOC_BASE_TYPES = new Set<string>([
  */
 function stripJSDocParamName(rest: string): string {
     const s = rest.trim();
-    const m = s.match(/^(\w+)\s*(?:[-—:]\s*)?([\s\S]*)$/);
+    const m = /^(\w+)\s*(?:[-—:]\s*)?([\s\S]*)$/.exec(s);
     return m ? m[2].trim() : s;
 }
 
@@ -664,7 +662,7 @@ function isValidJSDocTypeExpression(type: string): boolean {
     }
 
     // Generic Array<...> syntax.
-    const genericMatch = t.match(/^Array<(.+)>$/);
+    const genericMatch = /^Array<(.+)>$/.exec(t);
     if (genericMatch) {
         return isValidJSDocTypeExpression(genericMatch[1]);
     }

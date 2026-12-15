@@ -1,4 +1,4 @@
-import { ExtensionContext, ExtensionMode, commands, window, languages, workspace, env, Uri, ProgressLocation, extensions, TextDocument } from 'vscode';
+import { ExtensionContext, ExtensionMode, ProgressLocation, TextDocument, Uri, commands, env, extensions, languages, window, workspace } from 'vscode';
 import { LanguageClient } from 'vscode-languageclient/node';
 import { SlashCommandProvider } from './slashCommandProvider.js';
 import { ActivationManager } from './activation/activationManager.js';
@@ -11,7 +11,7 @@ import {
     createAgentInstructionsCommand,
 } from './commands/createAgentInstructions.js';
 import { registerFieldSwapFeature } from './providers/fieldSwapHover.js';
-import { CalcCopyCodeLensProvider, COPY_CALC_BLOCK_COMMAND } from './calcCopyLens.js';
+import { COPY_CALC_BLOCK_COMMAND, CalcCopyCodeLensProvider } from './calcCopyLens.js';
 import { registerRunTestsCommand } from './commands/runTests.js';
 import { WorkbookFieldContextManager } from './services/workbookFieldContextManager.js';
 import { registerLocalTableauCommands } from './commands/localTableauCommands.js';

@@ -22,7 +22,7 @@ export function isSlashCommand(obj: any): obj is SlashCommand {
 }
 
 export class SlashCommandProvider implements vscode.CompletionItemProvider {
-    private slashCommands: Map<string, vscode.CompletionItem> = new Map();
+    private slashCommands = new Map<string, vscode.CompletionItem>();
 
     constructor() {
         this.initializeSlashCommands();
@@ -105,7 +105,7 @@ export class SlashCommandProvider implements vscode.CompletionItemProvider {
         const textBeforeCursor = lineText.substring(0, position.character);
         
         // Check if the user just typed a slash at the beginning of a line or after whitespace
-        const slashMatch = textBeforeCursor.match(/(?:^|\s)(\/\w*)$/);
+        const slashMatch = /(?:^|\s)(\/\w*)$/.exec(textBeforeCursor);
         
         if (!slashMatch) {
             return [];
@@ -145,6 +145,7 @@ export async function insertSlashSnippetMenu() {
     // Gather all slash commands
     const provider = new SlashCommandProvider();
     const items: SnippetQuickPickItem[] = [];
+    // eslint-disable-next-line @typescript-eslint/dot-notation -- intentional private access
     for (const [key, value] of provider['slashCommands']) {
         items.push({
             label: key,
@@ -165,7 +166,7 @@ export async function insertSlashSnippetMenu() {
     while ((match = placeholderRegex.exec(snippetText)) !== null) {
         prompts.push({ index: match[1], default: match[2] });
     }
-    const values: { [key: string]: string } = {};
+    const values: Record<string, string> = {};
     for (const prompt of prompts) {
         const value = await vscode.window.showInputBox({
             prompt: `Value for ${prompt.default}`,
@@ -404,7 +405,7 @@ const SLASH_COMMAND_DEFS: SlashCommandDef[] = [
     },
 ];
 
-const SLASH_COMMAND_MAP: Map<string, SlashCommandDef> = new Map(
+const SLASH_COMMAND_MAP = new Map<string, SlashCommandDef>(
     SLASH_COMMAND_DEFS.map((d) => [d.name, d])
 );
 
@@ -474,7 +475,7 @@ export function provideSlashCommandCompletion(
     }
 
     const after = line.substring(slashIndex + 1, position.character);
-    const partial = (after.match(/^\w*/) ?? [''])[0];
+    const partial = ((/^\w*/.exec(after)) ?? [''])[0];
     const context = detectSlashContext(textBeforeCursor);
 
     return SLASH_COMMAND_DEFS
@@ -549,7 +550,7 @@ function suggestSimilar(name: string): string[] {
  */
 export function validateSlashCommand(text: string): SlashCommandValidationResult {
     const trimmed = text.trim();
-    const match = trimmed.match(/^\/([A-Za-z_]\w*)([\s\S]*)$/);
+    const match = /^\/([A-Za-z_]\w*)([\s\S]*)$/.exec(trimmed);
     if (!match) {
         return {
             isValid: false,

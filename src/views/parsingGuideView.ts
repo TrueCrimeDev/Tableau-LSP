@@ -7,8 +7,8 @@ import { basename, dirname, join } from 'path';
 import {
     PaletteDefinition,
     PaletteType,
-    applyPaletteChanges,
     appendToArchive,
+    applyPaletteChanges,
     copyPreferencesToRepository,
     getWorkspacePreferencesUri,
     loadPreferencesText,
@@ -51,15 +51,15 @@ import {
 import { describeLibraryFile, preferredDefinitionTarget } from '../services/tableauWorkspaceFiles.js';
 import { getLogger } from '../logging/logger.js';
 import {
-    readThemeFromXml,
-    applyThemeEditsToXml,
-    xmlToThemeJson,
-    applyThemeJsonToXml,
-    validateThemeJson,
     WorkbookTheme,
+    applyThemeEditsToXml,
+    applyThemeJsonToXml,
+    readThemeFromXml,
+    validateThemeJson,
+    xmlToThemeJson,
 } from '../parsers/formattingTheme.js';
 import { locateXmlElement } from './formattingPanel.js';
-import { stripFormattingXml, scanFormattingXml, FormatStripOptions } from '../parsers/formatStripper.js';
+import { FormatStripOptions, scanFormattingXml, stripFormattingXml } from '../parsers/formatStripper.js';
 import { CALC_PORTFOLIO } from './calcPortfolio.js';
 import {
     TableauCalculationDatatype,
@@ -122,8 +122,8 @@ interface CalcUsageInfo {
 
 /** 'workbookParsed' payload: RichWorkbookData plus usage/lineage extensions. */
 interface SidebarWorkbookPayload extends Omit<RichWorkbookData, 'calculations'> {
-    calculations: Array<RichWorkbookData['calculations'][number] & CalcUsageInfo>;
-    parameters: Array<{
+    calculations: (RichWorkbookData['calculations'][number] & CalcUsageInfo)[];
+    parameters: {
         name: string;
         datatype: string;
         value: string;
@@ -131,16 +131,16 @@ interface SidebarWorkbookPayload extends Omit<RichWorkbookData, 'calculations'> 
         minValue: string;
         maxValue: string;
         allowableValues: string[];
-    }>;
-    filters: Array<{ worksheet: string; field: string; filterClass: string }>;
-    dashboards: Array<{
+    }[];
+    filters: { worksheet: string; field: string; filterClass: string }[];
+    dashboards: {
         name: string;
         width?: number;
         height?: number;
         zoneCount: number;
         worksheets: string[];
-    }>;
-    hierarchies: Array<{ name: string; fields: string[] }>;
+    }[];
+    hierarchies: { name: string; fields: string[] }[];
     /**
      * False when no worksheet field-usage data could be extracted, so the
      * webview knows the per-calc unused/sheet metadata carries no evidence
@@ -306,7 +306,7 @@ function computeCalculationUsage(
 
     const usesByIndex: string[][] = [];
     const calcEdgesByIndex: number[][] = [];
-    const usedBySources: Array<Set<number>> = calculations.map(() => new Set<number>());
+    const usedBySources: Set<number>[] = calculations.map(() => new Set<number>());
 
     calculations.forEach((calc, index) => {
         const uses: string[] = [];
@@ -383,7 +383,7 @@ function computeCalculationUsage(
         }
     });
     while (queue.length > 0) {
-        const current = queue.pop() as number;
+        const current = queue.pop()!;
         for (const dependency of calcEdgesByIndex[current]) {
             if (!live.has(dependency)) {
                 live.add(dependency);
@@ -1251,7 +1251,7 @@ class ParsingGuideViewProvider implements vscode.WebviewViewProvider {
         // Re-check in case view was disposed or hidden during the wait.
         // postMessage silently returns false when view.visible is false, so there
         // is no point sending — onDidChangeVisibility will re-trigger when it shows.
-        if (!this.view || !this.view.visible) {
+        if (!this.view?.visible) {
             log.debug(LOG_CAT, `postWorkbookData: view not available after debounce (view=${!!this.view}, visible=${this.view?.visible})`);
             return;
         }
@@ -1415,7 +1415,7 @@ class ParsingGuideViewProvider implements vscode.WebviewViewProvider {
                     const label = ds.caption ?? ds.name;
                     const norm = (s: string) => s.replace(/^\[|\]$/g, '').toLowerCase();
                     const seen = new Set<string>();
-                    const dsFields: Array<{ name: string; datatype: string; role: string }> = [];
+                    const dsFields: { name: string; datatype: string; role: string }[] = [];
                     for (const f of fields) {
                         if (norm(f.datasource) !== norm(label)) { continue; }
                         if (f.isCalculation || f.isParameter) { continue; }
@@ -1854,7 +1854,7 @@ class ParsingGuideViewProvider implements vscode.WebviewViewProvider {
     private async postCalcBankData(): Promise<void> {
         if (!this.view) { return; }
         const stored = new Set(this.getStoredCalcBankFiles());
-        const files: Array<{ path: string; name: string; calcs: { title: string; formula: string }[]; error?: string; legacy?: boolean }> = [];
+        const files: { path: string; name: string; calcs: { title: string; formula: string }[]; error?: string; legacy?: boolean }[] = [];
         for (const path of stored) {
             files.push(await this.readCalcBankFile(vscode.Uri.file(path)));
         }
@@ -1914,7 +1914,7 @@ class ParsingGuideViewProvider implements vscode.WebviewViewProvider {
         if (!this.view) { return; }
         // The user's own calc-bank entries are merged in as the first, expanded
         // group, followed by the bundled stock examples.
-        const groups: Array<{ category: string; open?: boolean; calcs: Array<{ title: string; description: string; formula: string }> }> = [];
+        const groups: { category: string; open?: boolean; calcs: { title: string; description: string; formula: string }[] }[] = [];
         const userCalcs = await this.readCalcBank();
         if (userCalcs.length > 0) {
             groups.push({
@@ -3244,7 +3244,7 @@ function getGuideHtml(webview: vscode.Webview, context: vscode.ExtensionContext,
     <div class="sh" style="display:flex;align-items:center;gap:4px">
       <span class="cv"><svg class="ic" style="width:10px;height:10px"><use href="#i-chev-d"/></svg></span>
       Workbook Formatting
-      <button class="bt bs" id="open-formatting-panel-btn" title="Open Formatting Panel" style="margin-left:auto;padding:1px 7px;font-size:11px" onclick="vscode.postMessage({type:'openFormattingPanel'})">&#8599;</button>
+      <button class="bt bs" id="open-formatting-panel-btn" title="Open Formatting Panel" style="margin-left:auto;padding:1px 7px;font-size:11px">&#8599;</button>
     </div>
     <div class="sb">
       <label style="display:flex;align-items:center;gap:6px;font-size:11px;padding:6px 8px;color:var(--vscode-descriptionForeground)"><input type="checkbox" id="fmt-relaunch-after-write"> Open in Tableau after a verified formatting write</label>
@@ -3600,10 +3600,10 @@ function coerceStripOptions(raw: unknown): FormatStripOptions {
     }
     const obj = raw as Record<string, unknown>;
     return {
-        borders: obj['borders'] === true,
-        bold: obj['bold'] === true,
-        fontSize: obj['fontSize'] === true,
-        fontColor: obj['fontColor'] === true,
+        borders: obj.borders === true,
+        bold: obj.bold === true,
+        fontSize: obj.fontSize === true,
+        fontColor: obj.fontColor === true,
     };
 }
 
@@ -3612,10 +3612,10 @@ function coerceCalculationInput(raw: unknown): WorkbookCalculationInput | null {
         return null;
     }
     const value = raw as Record<string, unknown>;
-    const datasource = typeof value['datasource'] === 'string' ? value['datasource'].trim() : '';
-    const caption = typeof value['caption'] === 'string' ? value['caption'].trim() : '';
-    const formula = typeof value['formula'] === 'string' ? value['formula'].trim() : '';
-    const datatype = value['datatype'];
+    const datasource = typeof value.datasource === 'string' ? value.datasource.trim() : '';
+    const caption = typeof value.caption === 'string' ? value.caption.trim() : '';
+    const formula = typeof value.formula === 'string' ? value.formula.trim() : '';
+    const datatype = value.datatype;
     const datatypes: TableauCalculationDatatype[] = [
         'string', 'real', 'integer', 'boolean', 'date', 'datetime'
     ];
@@ -3628,7 +3628,7 @@ function coerceCalculationInput(raw: unknown): WorkbookCalculationInput | null {
         caption,
         formula,
         datatype: datatype as TableauCalculationDatatype,
-        replaceExisting: value['replaceExisting'] === true,
+        replaceExisting: value.replaceExisting === true,
     };
 }
 

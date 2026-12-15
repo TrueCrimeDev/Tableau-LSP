@@ -153,7 +153,7 @@ function createFormattingConfig(options: TableauFormattingOptions): MultiLineFor
         ...DEFAULT_FORMATTING_CONFIG,
         ...profileDefaults,
         indentSize: options.tabSize || DEFAULT_FORMATTING_CONFIG.indentSize,
-        useSpaces: options.insertSpaces !== false,
+        useSpaces: options.insertSpaces,
         maxLineLength: options.maxLineLength ?? profileDefaults.maxLineLength ?? DEFAULT_FORMATTING_CONFIG.maxLineLength,
         keywordCase: options.keywordCase ?? DEFAULT_FORMATTING_CONFIG.keywordCase,
         logicalOperatorPosition: options.logicalOperatorPosition ??
@@ -283,13 +283,13 @@ function formatWithMultiLineSupport(
  */
 class MultiLineFormatter {
     private config: MultiLineFormattingConfig;
-    private indentLevel: number = 0;
-    private currentLine: string = '';
+    private indentLevel = 0;
+    private currentLine = '';
     private result: string[] = [];
-    private preserveNextLineBreak: boolean = false;
+    private preserveNextLineBreak = false;
     // R6.3: Suppress the leading space that addToken would otherwise insert,
     // used to keep function calls tight (e.g. SUM([Sales]) not SUM ( [Sales] )).
-    private suppressLeadingSpace: boolean = false;
+    private suppressLeadingSpace = false;
     private functionExpansionStack: boolean[] = [];
 
     constructor(config: MultiLineFormattingConfig) {
@@ -752,7 +752,7 @@ export const MultiLineFormattingAPI = {
         multiLineExpressions: number;
         complexExpressions: number;
         maxNestingDepth: number;
-        expressionTypes: { [key: string]: number };
+        expressionTypes: Record<string, number>;
     } {
         const expressions = this.analyzeExpressions(document);
         const stats = {
@@ -760,7 +760,7 @@ export const MultiLineFormattingAPI = {
             multiLineExpressions: expressions.filter(e => e.isMultiLine).length,
             complexExpressions: expressions.filter(e => e.hasComplexNesting).length,
             maxNestingDepth: Math.max(...expressions.map(e => e.depth), 0),
-            expressionTypes: {} as { [key: string]: number }
+            expressionTypes: {} as Record<string, number>
         };
         
         // Count expression types

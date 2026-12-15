@@ -11,7 +11,7 @@ import {
     WorkbookUpdateResult
 } from '../types/workbook.js';
 
-import { readCurrentWorkbookXml, applyWorkbookXmlMutation } from '../services/workbookMutationService.js';
+import { applyWorkbookXmlMutation, readCurrentWorkbookXml } from '../services/workbookMutationService.js';
 
 export class TWBParser {
     public async parseWorkbook(uri: vscode.Uri): Promise<WorkbookDocument> {

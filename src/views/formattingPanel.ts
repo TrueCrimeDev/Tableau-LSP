@@ -4,13 +4,13 @@ import { TWBParser } from '../parsers/twbParser.js';
 import { resolveWorkbookSourceUri } from '../services/workbookUri.js';
 import { isWorkbookUri, workbookUriFromTab } from '../chat/activeWorkbook.js';
 import {
-    readThemeFromXml,
-    applyThemeEditsToXml,
-    xmlToThemeJson,
-    applyThemeJsonToXml,
-    validateThemeJson,
-    getXmlElementName,
     WorkbookTheme,
+    applyThemeEditsToXml,
+    applyThemeJsonToXml,
+    getXmlElementName,
+    readThemeFromXml,
+    validateThemeJson,
+    xmlToThemeJson,
 } from '../parsers/formattingTheme.js';
 import {
     applyWorkbookXmlMutation,

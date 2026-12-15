@@ -44,8 +44,8 @@ export interface WorkbookHealthInput {
     calculations: WorkbookHealthCalculation[];
     datasourceCount: number;
     worksheetCount: number;
-    filters: Array<{ worksheet: string }>;
-    dashboards: Array<{ name: string; width?: number; height?: number }>;
+    filters: { worksheet: string }[];
+    dashboards: { name: string; width?: number; height?: number }[];
     xml: string;
 }
 
@@ -399,7 +399,7 @@ interface RemovalCandidate {
  */
 export function removeCalculationsFromXml(
     xml: string,
-    targets: Array<{ caption: string; datasource: string }>
+    targets: { caption: string; datasource: string }[]
 ): RemoveCalculationsResult {
     if (targets.length === 0) {
         return { updatedXml: xml, removed: [], skipped: [] };
@@ -745,7 +745,7 @@ export function computeCalculationUsage(
 
     const usesByIndex: string[][] = [];
     const calcEdgesByIndex: number[][] = [];
-    const usedBySources: Array<Set<number>> = calculations.map(() => new Set<number>());
+    const usedBySources: Set<number>[] = calculations.map(() => new Set<number>());
 
     calculations.forEach((calc, index) => {
         const uses: string[] = [];
@@ -822,7 +822,7 @@ export function computeCalculationUsage(
         }
     });
     while (queue.length > 0) {
-        const current = queue.pop() as number;
+        const current = queue.pop()!;
         for (const dependency of calcEdgesByIndex[current]) {
             if (!live.has(dependency)) {
                 live.add(dependency);
@@ -968,8 +968,8 @@ export function computeWorkbookHealth(input: WorkbookHealthInput): HealthFinding
     }
 
     const autoSized = input.dashboards.filter(dashboard =>
-        !(Number.isFinite(dashboard.width) && (dashboard.width as number) > 0 &&
-            Number.isFinite(dashboard.height) && (dashboard.height as number) > 0)
+        !(Number.isFinite(dashboard.width) && (dashboard.width!) > 0 &&
+            Number.isFinite(dashboard.height) && (dashboard.height!) > 0)
     );
     if (autoSized.length > 0) {
         findings.push({

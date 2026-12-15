@@ -11,12 +11,12 @@
  * - Output as `.notes` file with statistics
  */
 
-import { window, workspace, ProgressLocation, Uri } from 'vscode';
+import { ProgressLocation, Uri, window, workspace } from 'vscode';
 import * as path from 'path';
 import { extractAllFromFile } from '../extract/zip.js';
 import { cleanXmlContent } from '../extract/xmlCleaner.js';
 import { resolveNames } from '../extract/nameResolver.js';
-import { normalize, filterAndDedupe } from '../extract/normalize.js';
+import { filterAndDedupe, normalize } from '../extract/normalize.js';
 import { generateFullNotesFile } from '../extract/outputGenerator.js';
 
 /**

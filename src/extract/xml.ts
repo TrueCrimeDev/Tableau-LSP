@@ -1,15 +1,15 @@
 import { XMLParser } from 'fast-xml-parser';
 import {
+    DashboardZone,
     ExtractedCalculation,
+    ExtractedConnection,
+    ExtractedDashboard,
     ExtractedDatasource,
     ExtractedField,
-    ExtractedParameter,
     ExtractedFilter,
-    ExtractedDashboard,
-    ExtractedWorksheet,
     ExtractedHierarchy,
-    ExtractedConnection,
-    DashboardZone,
+    ExtractedParameter,
+    ExtractedWorksheet,
     WorksheetFieldUsage
 } from './types.js';
 
@@ -20,9 +20,7 @@ const parserOptions = {
     trimValues: false
 };
 
-export interface XmlNode {
-    [key: string]: unknown;
-}
+export type XmlNode = Record<string, unknown>;
 
 /**
  * Optional XML preprocessor for cleaning and transforming XML before parsing
@@ -226,22 +224,22 @@ function getString(node: XmlNode | undefined, key: string): string | undefined {
 }
 
 function extractFormula(node: XmlNode): string | undefined {
-    const fromAttribute = toStringValue(node['formula']);
+    const fromAttribute = toStringValue(node.formula);
     if (fromAttribute) {
         return fromAttribute;
     }
 
-    const nestedNode = toNode(node['formula']);
+    const nestedNode = toNode(node.formula);
     if (nestedNode) {
-        const nested = toStringValue(nestedNode['formula'])
+        const nested = toStringValue(nestedNode.formula)
             ?? toStringValue(nestedNode['#text'])
-            ?? toStringValue(nestedNode['text']);
+            ?? toStringValue(nestedNode.text);
         if (nested) {
             return nested;
         }
     }
 
-    return toStringValue(node['#text']) ?? toStringValue(node['text']);
+    return toStringValue(node['#text']) ?? toStringValue(node.text);
 }
 
 function deriveColumnTitle(column: XmlNode): string {
@@ -270,7 +268,7 @@ function stripBrackets(value: string | undefined): string | undefined {
     return trimmed;
 }
 
-function firstFiniteNumber(...values: Array<string | undefined>): number | undefined {
+function firstFiniteNumber(...values: (string | undefined)[]): number | undefined {
     for (const value of values) {
         if (value === undefined) {
             continue;
@@ -283,9 +281,9 @@ function firstFiniteNumber(...values: Array<string | undefined>): number | undef
     return undefined;
 }
 
-function coalesceString(...values: Array<string | undefined>): string {
+function coalesceString(...values: (string | undefined)[]): string {
     for (const value of values) {
-        if (value && value.trim()) {
+        if (value?.trim()) {
             return value.trim();
         }
     }
@@ -311,8 +309,8 @@ function toStringValue(value: unknown): string | undefined {
     if (typeof value === 'object' && value !== null) {
         const record = value as XmlNode;
         return toStringValue(record['#text'])
-            ?? toStringValue(record['$text'])
-            ?? toStringValue(record['text'])
+            ?? toStringValue(record.$text)
+            ?? toStringValue(record.text)
             ?? undefined;
     }
     return undefined;

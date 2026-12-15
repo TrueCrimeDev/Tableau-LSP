@@ -1,6 +1,6 @@
 // src/memoryManager.ts
 
-import { parsedDocumentCache, CachedDocument } from './common.js';
+import { CachedDocument, parsedDocumentCache } from './common.js';
 import { globalDebouncer } from './requestDebouncer.js';
 
 /**
@@ -400,7 +400,7 @@ export class MemoryManager {
         this.updateCacheMetadata();
 
         const now = Date.now();
-        const candidatesForRemoval: Array<{ uri: string; priority: number; metadata: CacheEntryMetadata }> = [];
+        const candidatesForRemoval: { uri: string; priority: number; metadata: CacheEntryMetadata }[] = [];
         
         // Identify candidates for removal
         for (const [uri, metadata] of this.cacheMetadata) {
@@ -617,8 +617,8 @@ export class MemoryManager {
     /**
      * Get documents that exceed the per-document memory limit
      */
-    getDocumentsExceedingLimit(): Array<{ uri: string; sizeMB: number; limit: number }> {
-        const exceedingDocs: Array<{ uri: string; sizeMB: number; limit: number }> = [];
+    getDocumentsExceedingLimit(): { uri: string; sizeMB: number; limit: number }[] {
+        const exceedingDocs: { uri: string; sizeMB: number; limit: number }[] = [];
 
         // Refresh metadata from the current cache so results reflect documents
         // that were added directly to parsedDocumentCache (not only via monitoring).
@@ -788,7 +788,7 @@ export const MemoryHelpers = {
     /**
      * Force memory cleanup
      */
-    async cleanup(aggressive: boolean = false): Promise<CleanupStats> {
+    async cleanup(aggressive = false): Promise<CleanupStats> {
         return globalMemoryManager.forceCleanup(aggressive ? 'aggressive' : 'normal');
     },
     

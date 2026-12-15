@@ -1733,6 +1733,12 @@ if (requiredElements.some((element) => !element)) {
     }
   }
 
+  // The button sits inside the collapsible section header: stop the click
+  // there so opening the panel does not also toggle the section.
+  document.getElementById('open-formatting-panel-btn') && document.getElementById('open-formatting-panel-btn').addEventListener('click', function (event) {
+    if (event && event.stopPropagation) event.stopPropagation()
+    vscode.postMessage({ type: 'openFormattingPanel' })
+  })
   document.getElementById('fmt-apply-edits-btn') && document.getElementById('fmt-apply-edits-btn').addEventListener('click', function () {
     vscode.postMessage({ type: 'applyFormattingEdits', edits: fmtState.pendingEdits, relaunch: fmtShouldRelaunch() })
   })

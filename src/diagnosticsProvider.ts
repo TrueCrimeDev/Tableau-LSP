@@ -1,6 +1,6 @@
 import { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { ParsedDocument, FUNCTION_SIGNATURES, SymbolType, Symbol } from './common.js';
+import { FUNCTION_SIGNATURES, ParsedDocument, Symbol, SymbolType } from './common.js';
 import { ConditionalExpressionValidator } from './conditionalExpressionValidator.js';
 import { AdvancedErrorRecovery } from './errorRecovery.js';
 import { FieldParser } from './fieldParser.js';
@@ -358,13 +358,13 @@ function suggestHeaderComment(block: string): string {
         if (!seen.has(key)) { seen.add(key); fields.push(name); }
     }
 
-    const fnMatch = block.match(/\b([A-Za-z_][A-Za-z0-9_]*)\s*\(/);
+    const fnMatch = /\b([A-Za-z_][A-Za-z0-9_]*)\s*\(/.exec(block);
     const outerFn = fnMatch ? fnMatch[1].toUpperCase() : '';
     const aggHuman: Record<string, string> = {
         SUM: 'Sum', AVG: 'Average', COUNT: 'Count', COUNTD: 'Distinct count',
         MIN: 'Minimum', MAX: 'Maximum', MEDIAN: 'Median', ATTR: 'Attribute'
     };
-    const thenField = (block.match(/\bTHEN\s*\[#?([^\]]+)\]/i) || [])[1]?.trim();
+    const thenField = ((/\bTHEN\s*\[#?([^\]]+)\]/i.exec(block)) || [])[1]?.trim();
     const primary = fields[0];
 
     let name = 'NewCalc';
@@ -440,7 +440,7 @@ function validateMissingHeaderComment(document: TextDocument): Diagnostic[] {
         const header = suggestHeaderComment(blockText);
         const lineText = lines[firstCodeLine];
         const col = lineText.length - lineText.trimStart().length;
-        const tokenLen = (lineText.slice(col).match(/^\S+/) || [''])[0].length || 1;
+        const tokenLen = ((/^\S+/.exec(lineText.slice(col))) || [''])[0].length || 1;
 
         diagnostics.push({
             severity: DiagnosticSeverity.Hint,
@@ -465,7 +465,7 @@ function validateMissingHeaderComment(document: TextDocument): Diagnostic[] {
 function calculateComplexity(symbols: Symbol[]): number {
     let complexity = 0;
     
-    function processSymbol(symbol: Symbol, depth: number = 0): void {
+    function processSymbol(symbol: Symbol, depth = 0): void {
         // Add complexity based on symbol type
         switch (symbol.type) {
             case SymbolType.FunctionCall:
@@ -529,7 +529,7 @@ function validatePerformance(symbols: Symbol[]): Diagnostic[] {
         suggestion: string;
     }[] = [];
 
-    function analyzeSymbol(symbol: Symbol, depth: number = 0): void {
+    function analyzeSymbol(symbol: Symbol, depth = 0): void {
         // Check for specific performance patterns
         if (symbol.type === SymbolType.FunctionCall) {
             // Pattern 1: Nested aggregations without LOD

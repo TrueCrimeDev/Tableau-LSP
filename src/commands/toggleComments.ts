@@ -64,7 +64,7 @@ export async function toggleCommentsCommand(): Promise<void> {
                 }
             } else {
                 // Remove comment
-                const commentMatch = text.match(/^(\s*)\/\/ ?/);
+                const commentMatch = /^(\s*)\/\/ ?/.exec(text);
                 if (commentMatch) {
                     const startPos = new vscode.Position(lineNum, commentMatch[1].length);
                     const endPos = new vscode.Position(lineNum, commentMatch[0].length);

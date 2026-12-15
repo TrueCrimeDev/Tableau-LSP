@@ -2,6 +2,21 @@
 
 All notable changes to the "tableau-language-support" extension will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- The arrow in the **Workbook Formatting** sidebar header now opens the formatting panel. Its inline handler was blocked by the webview script policy, so the click only collapsed the section.
+- Calculations using `WEEK`, `RAWSQL_*`, `RAWSQLAGG_*`, `SCRIPT_*`, `MODEL_EXTENSION_*`, `USERATTRIBUTE`, `INTERSECTS`, `OUTLINE`, `SHAPETYPE`, `XPATH_*` and the other data-source-specific functions in Tableau's function reference are no longer reported as unknown functions. These functions also appear in completion.
+- Completion keeps keywords and workbook fields when the list is long. The item limit rose from 200 to 1,000, because functions alone could fill the old limit.
+- A table-scoped LOD such as `{ MAX([Order Date]) }` is no longer reported as incomplete.
+- Two Copilot tool descriptions contained garbled characters in place of a dash.
+
+### Changed
+
+- `npm run lint` skips generated folders, VS Code test downloads and test files, and now finishes in seconds. Linting `src/tests` stalled for minutes; the cause is not identified. The rule violations it reports in the remaining source are not yet fixed.
+- Removed five unused dependencies (`camelcase`, `libsodium-wrappers`, `lodash-es`, `semver`, `which`) and their type packages.
+
 ## [1.14.1] - 2026-09-21
 
 ### Fixed

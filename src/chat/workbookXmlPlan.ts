@@ -24,7 +24,7 @@ export function planWorkbookXmlEdit(xml: string, expectedRevision: string, repla
             throw new Error(`Replacement ${index + 1} needs nonempty oldText and a string newText.`);
         }
         const start = updated.indexOf(replacement.oldText);
-        if (start < 0 || updated.indexOf(replacement.oldText, start + 1) >= 0) {
+        if (start < 0 || updated.includes(replacement.oldText, start + 1)) {
             throw new Error(`Replacement ${index + 1} must match exactly once. Include enough surrounding XML to identify the intended element.`);
         }
         updated = updated.slice(0, start) + replacement.newText + updated.slice(start + replacement.oldText.length);

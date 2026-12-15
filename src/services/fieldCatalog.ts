@@ -42,12 +42,12 @@ export function parseFieldDefs(text: string): CatalogField[] {
 
     for (const rawLine of text.split(/\r?\n/)) {
         const line = rawLine.trim();
-        const meta = line.match(/^\*\s+(.+?)\s+—\s+([\w-]+),\s+([\w-]+)\s+·\s+(.+?)\s+\(/);
+        const meta = /^\*\s+(.+?)\s+—\s+([\w-]+),\s+([\w-]+)\s+·\s+(.+?)\s+\(/.exec(line);
         if (meta) {
             pendingMeta = { name: meta[1], role: meta[2], datatype: meta[3], datasource: meta[4] };
             continue;
         }
-        const decl = line.match(/^\[([^\]]+)\]\s*=/);
+        const decl = /^\[([^\]]+)\]\s*=/.exec(line);
         if (decl) {
             const name = decl[1];
             const matches = pendingMeta && pendingMeta.name === name;

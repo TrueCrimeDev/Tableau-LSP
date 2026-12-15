@@ -1,16 +1,16 @@
 // src/incrementalParser.ts
 
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { Range, Position } from 'vscode-languageserver';
+import { Position, Range } from 'vscode-languageserver';
 import { 
-    Symbol, 
-    ParsedDocument, 
     CachedDocument, 
     DocumentChange, 
-    parsedDocumentCache,
-    INCREMENTAL_PARSING_CONFIG 
+    INCREMENTAL_PARSING_CONFIG, 
+    ParsedDocument, 
+    Symbol,
+    parsedDocumentCache 
 } from './common.js';
-import { parseDocument, parseDocumentRange, isContextualChange } from './documentModel.js';
+import { isContextualChange, parseDocument, parseDocumentRange } from './documentModel.js';
 import { AdvancedErrorRecovery } from './errorRecovery.js';
 import { PerformanceMonitor } from './performanceMonitor.js';
 import { globalMemoryManager } from './memoryManager.js';
@@ -286,7 +286,7 @@ export class IncrementalParser {
      */
     static getSymbolsForLine(document: TextDocument, lineNumber: number): Symbol[] {
         const cachedDoc = parsedDocumentCache.get(document.uri);
-        if (!cachedDoc || !cachedDoc.lineSymbols) {
+        if (!cachedDoc?.lineSymbols) {
             return [];
         }
         

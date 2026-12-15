@@ -75,7 +75,7 @@ interface PendingRequest<T, R> {
     // A pending request can have multiple waiters: when a newer identical
     // request (same requestId) supersedes an older one, the older waiters are
     // carried over so they all settle together when the request finally runs.
-    resolvers: Array<{ resolve: (value: R) => void; reject: (error: any) => void }>;
+    resolvers: { resolve: (value: R) => void; reject: (error: any) => void }[];
     timeoutId?: NodeJS.Timeout;
 }
 
@@ -89,7 +89,7 @@ export class RequestDebouncer {
     private requestCounts = new Map<RequestType, number>();
     
     // Configuration for different request types
-    private readonly debounceConfigs: Map<RequestType, DebounceConfig> = new Map([
+    private readonly debounceConfigs = new Map<RequestType, DebounceConfig>([
         [RequestType.DIAGNOSTICS, {
             delay: 300,
             maxDelay: 1000,
@@ -159,7 +159,7 @@ export class RequestDebouncer {
     ]);
 
     // Priority mapping for request types
-    private readonly priorityMapping: Map<RequestType, RequestPriority> = new Map([
+    private readonly priorityMapping = new Map<RequestType, RequestPriority>([
         [RequestType.DIAGNOSTICS, RequestPriority.CRITICAL],
         [RequestType.SIGNATURE_HELP, RequestPriority.HIGH],
         [RequestType.HOVER, RequestPriority.HIGH],
@@ -296,10 +296,10 @@ export class RequestDebouncer {
 
         try {
             const result = await pendingRequest.handler(pendingRequest.params, pendingRequest.context);
-            pendingRequest.resolvers.forEach(r => r.resolve(result));
+            pendingRequest.resolvers.forEach(r => { r.resolve(result); });
         } catch (error) {
             console.error(`[RequestDebouncer] Request execution failed for ${pendingRequest.context.type}:`, error);
-            pendingRequest.resolvers.forEach(r => r.reject(error));
+            pendingRequest.resolvers.forEach(r => { r.reject(error); });
         }
     }
 
@@ -382,10 +382,10 @@ export class RequestDebouncer {
         const batchPromises = batchToProcess.map(async (request) => {
             try {
                 const result = await request.handler(request.params, request.context);
-                request.resolvers.forEach(r => r.resolve(result));
+                request.resolvers.forEach(r => { r.resolve(result); });
             } catch (error) {
                 console.error(`[RequestDebouncer] Batched request failed for ${type}:`, error);
-                request.resolvers.forEach(r => r.reject(error));
+                request.resolvers.forEach(r => { r.reject(error); });
             }
         });
 
@@ -417,9 +417,9 @@ export class RequestDebouncer {
         const executionPromises = allRequests.map(async (request) => {
             try {
                 const result = await request.handler(request.params, request.context);
-                request.resolvers.forEach(r => r.resolve(result));
+                request.resolvers.forEach(r => { r.resolve(result); });
             } catch (error) {
-                request.resolvers.forEach(r => r.reject(error));
+                request.resolvers.forEach(r => { r.reject(error); });
             }
         });
 
@@ -435,21 +435,21 @@ export class RequestDebouncer {
      */
     getDebounceStats(): {
         pendingRequests: number;
-        requestCounts: { [key: string]: number };
-        queueSizes: { [key: string]: number };
-        averageDelay: { [key: string]: number };
+        requestCounts: Record<string, number>;
+        queueSizes: Record<string, number>;
+        averageDelay: Record<string, number>;
     } {
-        const queueSizes: { [key: string]: number } = {};
+        const queueSizes: Record<string, number> = {};
         for (const [type, queue] of this.requestQueues) {
             queueSizes[type] = queue.length;
         }
 
-        const requestCounts: { [key: string]: number } = {};
+        const requestCounts: Record<string, number> = {};
         for (const [type, count] of this.requestCounts) {
             requestCounts[type] = count;
         }
 
-        const averageDelay: { [key: string]: number } = {};
+        const averageDelay: Record<string, number> = {};
         for (const [type, config] of this.debounceConfigs) {
             averageDelay[type] = config.delay;
         }

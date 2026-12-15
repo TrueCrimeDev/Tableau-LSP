@@ -1,34 +1,34 @@
 
 import {
-    createConnection,
-    TextDocuments,
-    ProposedFeatures,
     DidChangeConfigurationNotification,
-    TextDocumentSyncKind,
     InitializeResult,
+    ProposedFeatures,
+    TextDocumentSyncKind,
+    TextDocuments,
+    createConnection,
 } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { getDiagnostics } from './diagnosticsProvider.js';
-import { format, formatRange, TableauFormattingOptions } from './format.js';
+import { TableauFormattingOptions, format, formatRange } from './format.js';
 import { parseDocument } from './documentModel.js';
-import { provideHover, HoverPerformanceAPI } from './hoverProvider.js';
-import { buildSignatureHelp, SignaturePerformanceAPI } from './signatureProvider.js';
-import { provideCompletion, CompletionPerformanceAPI } from './completionProvider.js';
+import { HoverPerformanceAPI, provideHover } from './hoverProvider.js';
+import { SignaturePerformanceAPI, buildSignatureHelp } from './signatureProvider.js';
+import { CompletionPerformanceAPI, provideCompletion } from './completionProvider.js';
 import { provideSemanticTokens } from './semanticTokensProvider.js';
-import { documentSymbolProvider, workspaceSymbolProvider, provideCodeActions, provideDefinition, provideReferences } from './provider.js';
+import { documentSymbolProvider, provideCodeActions, provideDefinition, provideReferences, workspaceSymbolProvider } from './provider.js';
 import { parsedDocumentCache } from './common.js';
 import { FieldParser } from './fieldParser.js';
 import { discoverTableauLibrary } from './services/tableauWorkspaceFiles.js';
 import { IncrementalParser } from './incrementalParser.js';
-import { globalDebouncer, DebounceHelpers, RequestType } from './requestDebouncer.js';
-import { globalMemoryManager, MemoryHelpers } from './memoryManager.js';
+import { DebounceHelpers, RequestType, globalDebouncer } from './requestDebouncer.js';
+import { MemoryHelpers, globalMemoryManager } from './memoryManager.js';
 import {
     WORKBOOK_FIELD_CONTEXT_NOTIFICATION,
     WorkbookFieldContextNotification,
 } from './services/fieldContextProtocol.js';
 
 const connection = createConnection(ProposedFeatures.all);
-const documents: TextDocuments<TextDocument> = new TextDocuments(TextDocument);
+const documents = new TextDocuments<TextDocument>(TextDocument);
 
 // Helper function to check if a file should be excluded from diagnostics
 function shouldSkipDiagnostics(uri: string): boolean {

@@ -1,14 +1,14 @@
 import {
     CompletionItem,
     CompletionItemKind,
+    CompletionList,
+    InsertTextFormat,
     MarkupKind,
     Position,
-    TextDocumentPositionParams,
-    CompletionList,
-    InsertTextFormat
+    TextDocumentPositionParams
 } from 'vscode-languageserver';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { ParsedDocument, FUNCTION_SIGNATURES, SymbolType } from './common.js';
+import { FUNCTION_SIGNATURES, ParsedDocument, SymbolType } from './common.js';
 import { FieldParser } from './fieldParser.js';
 import { isCodeOffset, isDatasourceQualifier, precedingDatasource } from './fieldReferenceContext.js';
 import * as fs from 'fs';
@@ -66,11 +66,12 @@ const SNIPPET_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
  * R4.5: Performance optimization configuration
  */
 const COMPLETION_PERFORMANCE_CONFIG = {
-    // Must comfortably exceed the number of base completions (≈118 functions +
-    // keywords + operators + fields). With a lower cap, functions (which all match
-    // an empty query) fill every slot and squeeze out keywords and fields, so e.g.
-    // no fields are offered inside SUM(...) and no keywords at document start.
-    MAX_COMPLETION_ITEMS: 200,
+    // Must comfortably exceed the number of base completions (≈200 functions +
+    // keywords + operators + every workbook field). Functions all match an empty
+    // query and sort first, so with a cap near the function count they fill every
+    // slot and squeeze out keywords and fields: no fields inside SUM(...), and no
+    // keywords at document start. Workbooks with hundreds of fields need the room.
+    MAX_COMPLETION_ITEMS: 1000,
     ENABLE_PERFORMANCE_LOGGING: false,
     FUZZY_MATCH_THRESHOLD: 0.3,
     CACHE_TTL_MS: 2 * 60 * 1000, // 2 minutes
@@ -567,7 +568,7 @@ function getKeywordCompletions(prefix: string): CompletionItem[] {
 function getFieldCompletions(
     prefix: string,
     fieldParser: FieldParser,
-    bracketContext: boolean = false,
+    bracketContext = false,
     datasource?: string
 ): CompletionItem[] {
     const completions: CompletionItem[] = [];
@@ -841,14 +842,14 @@ export const SnippetCompletionAPI = {
      */
     getSnippetStats(): {
         totalSnippets: number;
-        categoryCounts: { [category: string]: number };
+        categoryCounts: Record<string, number>;
         slashCommands: number;
         regularSnippets: number;
     } {
         const snippets = loadSnippets();
         const stats = {
             totalSnippets: snippets.size,
-            categoryCounts: {} as { [category: string]: number },
+            categoryCounts: {} as Record<string, number>,
             slashCommands: 0,
             regularSnippets: 0
         };

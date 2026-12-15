@@ -159,13 +159,13 @@ export function suppressInheritedBorders(xml: string): string {
 function ensureTableStyle(table: string, eol: string): string {
     // The table's own <style> precedes <panes>/<rows>/<cols>; restrict the
     // search there so pane-level <style> blocks are never mistaken for it.
-    const tailMatch = table.match(/[ \t]*<(?:panes|rows|cols)[\s>]/);
+    const tailMatch = /[ \t]*<(?:panes|rows|cols)[\s>]/.exec(table);
     const tailStart = tailMatch?.index ?? table.lastIndexOf('</table>');
     const head = table.slice(0, tailStart);
     const tail = table.slice(tailStart);
 
-    const styleMatch = head.match(/([ \t]*)<style>([\s\S]*?)<\/style>/);
-    if (styleMatch && styleMatch.index !== undefined) {
+    const styleMatch = /([ \t]*)<style>([\s\S]*?)<\/style>/.exec(head);
+    if (styleMatch?.index !== undefined) {
         const indent = styleMatch[1];
         const updatedBody = ensureStyleRules(styleMatch[2], indent, eol);
         if (updatedBody === styleMatch[2]) {
@@ -183,11 +183,11 @@ function ensureTableStyle(table: string, eol: string): string {
     }
 
     // Self-closing or missing <style>: build a full block from scratch.
-    const indent = tailMatch ? (tail.match(/^[ \t]*/)?.[0] ?? '        ') : '        ';
+    const indent = tailMatch ? ((/^[ \t]*/.exec(tail))?.[0] ?? '        ') : '        ';
     const body = ensureStyleRules(eol, indent, eol);
     const block = `${indent}<style>${body}${indent}</style>${eol}`;
-    const selfClosing = head.match(/[ \t]*<style\s*\/>\r?\n?/);
-    if (selfClosing && selfClosing.index !== undefined) {
+    const selfClosing = /[ \t]*<style\s*\/>\r?\n?/.exec(head);
+    if (selfClosing?.index !== undefined) {
         return head.slice(0, selfClosing.index) + block
             + head.slice(selfClosing.index + selfClosing[0].length) + tail;
     }
@@ -204,7 +204,7 @@ function ensureStyleRules(styleBody: string, styleIndent: string, eol: string): 
             `([ \\t]*)<style-rule\\s+element=['"]${rule.element}['"]\\s*>([\\s\\S]*?)</style-rule>`
         );
         const existing = body.match(ruleRe);
-        if (existing && existing.index !== undefined) {
+        if (existing?.index !== undefined) {
             let ruleBody = existing[2];
             const innerIndent = existing[1] + '  ';
             for (const fmt of rule.formats) {
