@@ -162,6 +162,8 @@ export const FUNCTION_SIGNATURES: Record<string, [number, number]> = {
     'SCRIPT_STR': [1, Infinity],
     'MODEL_EXTENSION_BOOL': [2, Infinity], 'MODEL_EXTENSION_INT': [2, Infinity],
     'MODEL_EXTENSION_REAL': [2, Infinity], 'MODEL_EXTENSION_STR': [2, Infinity],
+    // Tableau's reference names this function both ways: STRING in the heading, STR in its example.
+    'MODEL_EXTENSION_STRING': [2, Infinity],
     // Data-source-specific functions (Hadoop Hive, Google BigQuery and similar)
     'XPATH_BOOLEAN': [2, 2], 'XPATH_DOUBLE': [2, 2], 'XPATH_FLOAT': [2, 2], 'XPATH_INT': [2, 2],
     'XPATH_LONG': [2, 2], 'XPATH_SHORT': [2, 2], 'XPATH_STRING': [2, 2],

@@ -246,6 +246,15 @@ export class AdvancedErrorRecovery {
         if (symbol.text) {
             const text = symbol.text.trim();
             
+            const hasScopeKeyword = /\b(FIXED|INCLUDE|EXCLUDE)\b/i.test(text);
+
+            // A block with neither a colon nor a scope keyword is a table-scoped LOD
+            // such as `{ MAX([Order Date]) }`. Tableau accepts it as shorthand for
+            // `{ FIXED : MAX([Order Date]) }`, so it is complete.
+            if (!text.includes(':') && !hasScopeKeyword) {
+                return;
+            }
+
             // Check for common LOD syntax issues
             if (!text.includes(':')) {
                 this.addDiagnostic(
