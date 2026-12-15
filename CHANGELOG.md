@@ -9,7 +9,7 @@ All notable changes to the "tableau-language-support" extension will be document
 - The arrow in the **Workbook Formatting** sidebar header now opens the formatting panel. Its inline handler was blocked by the webview script policy, so the click only collapsed the section.
 - Calculations using `WEEK`, `RAWSQL_*`, `RAWSQLAGG_*`, `SCRIPT_*`, `MODEL_EXTENSION_*`, `USERATTRIBUTE`, `INTERSECTS`, `OUTLINE`, `SHAPETYPE`, `XPATH_*` and the other data-source-specific functions in Tableau's function reference are no longer reported as unknown functions. These functions also appear in completion.
 - Completion keeps keywords and workbook fields when the list is long. The item limit rose from 200 to 1,000, because functions alone could fill the old limit.
-- A table-scoped LOD such as `{ MAX([Order Date]) }` is no longer reported as incomplete.
+- A table-scoped LOD such as `{ MAX([Order Date]) }` is no longer reported as incomplete. This now also holds when it sits inside a function call that spans several lines.
 - Two Copilot tool descriptions contained garbled characters in place of a dash.
 
 ### Changed

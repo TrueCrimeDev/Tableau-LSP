@@ -128,6 +128,15 @@ describe('documented Tableau syntax is not reported as a problem', () => {
     expect(incompleteLod(`SUM([Sales]) / { SUM([Sales]) }`)).toEqual([]);
   });
 
+  it('accepts a table-scoped LOD nested in a call that spans several lines', () => {
+    expect(incompleteLod(`SUM(\n  { MAX([Sales]) }\n)`)).toEqual([]);
+    expect(incompleteLod(`DATEDIFF('day',\n  { MIN([Order Date]) },\n  [Order Date])`)).toEqual([]);
+  });
+
+  it('still reports a scoped LOD that is missing its colon', () => {
+    expect(incompleteLod(`SUM(\n  { FIXED [Region] SUM([Sales]) }\n)`)).not.toEqual([]);
+  });
+
   it('still reports an LOD whose type keyword is missing before the colon', () => {
     expect(incompleteLod(`{ : SUM([Sales]) }`)).not.toEqual([]);
   });
