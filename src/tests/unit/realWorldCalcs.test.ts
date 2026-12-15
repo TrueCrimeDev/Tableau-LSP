@@ -104,6 +104,8 @@ describe('documented Tableau syntax is not reported as a problem', () => {
     `RAWSQLAGG_INT("SUM(%1)", [Quantity])`,
     `SCRIPT_REAL("return _arg1", SUM([Sales]))`,
     `MODEL_EXTENSION_REAL("model", "x", SUM([Sales]))`,
+    `MODEL_EXTENSION_STR("model", "x", MAX([Region]))`,
+    `MODEL_EXTENSION_STRING("model", "x", MAX([Region]))`,
     `INTERSECTS([Store Area], [Delivery Zone])`,
     `USERATTRIBUTE('Region') = [Region]`,
     `XPATH_STRING([Payload], 'order/id')`,
