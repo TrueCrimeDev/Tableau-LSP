@@ -113,8 +113,8 @@
         "matcher": ".*",
         "hooks": [
           {
-            "type": "command", 
-            "command": "./Context/Scripts/VersionStatus.sh"
+            "type": "command",
+            "command": "./.claude/hooks/SessionStatus.sh"
           }
         ]
       }
